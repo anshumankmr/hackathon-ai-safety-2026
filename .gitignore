@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Packaging and build output
+build/
+dist/
+*.egg-info/
+.eggs/
+.wheels/
+
+# Test, type-check and coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs and local runtime data
+*.log
+logs/
+instance/
+*.sqlite3
+*.db
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+docs/
+# Keep the architecture documentation tracked while preserving ignore behavior elsewhere.
+!docs/
+docs/*
+!docs/architecture/
+!docs/architecture/**

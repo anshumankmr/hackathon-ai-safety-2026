@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "mapping_policy": "source_id values below are stable internal catalog keys; reference_id values are copied from source-native identifiers when present.",
+  "sources": [
+    {
+      "source_id": "sl5",
+      "source_name": "Security Level 5 Standard",
+      "source_url": "https://standard.sl5.org/",
+      "local_input_directory": "knowledge_base/incoming/sl5",
+      "record_output": "knowledge_base/sl5/records.jsonl",
+      "formats": [
+        "OSCAL JSON/XML",
+        "downloaded HTML"
+      ],
+      "reference_id_locator": "OSCAL control id or profile imports[].include-controls[].with-ids[] (NIST IDs are preserved as the profile references them)"
+    },
+    {
+      "source_id": "rand_securing_ai_model_weights",
+      "source_name": "RAND: Securing AI Model Weights",
+      "source_url": "https://www.rand.org/pubs/research_reports/RRA2849-1.html",
+      "local_input_directory": "knowledge_base/incoming/rand",
+      "record_output": "knowledge_base/rand/records.jsonl",
+      "formats": [
+        "PDF",
+        "text"
+      ],
+      "reference_id_locator": "Publisher section heading/number when present; this report does not assign threat IDs"
+    },
+    {
+      "source_id": "mitre_attack",
+      "source_name": "MITRE ATT&CK Enterprise",
+      "source_url": "https://attack.mitre.org/",
+      "local_input_directory": "knowledge_base/incoming/mitre_attack",
+      "record_output": "knowledge_base/mitre_attack/records.jsonl",
+      "formats": [
+        "STIX 2 JSON bundle"
+      ],
+      "reference_id_locator": "STIX external_references[].external_id where source_name is mitre-attack"
+    },
+    {
+      "source_id": "mitre_atlas",
+      "source_name": "MITRE ATLAS",
+      "source_url": "https://atlas.mitre.org/",
+      "local_input_directory": "knowledge_base/incoming/mitre_atlas",
+      "record_output": "knowledge_base/mitre_atlas/records.jsonl",
+      "formats": [
+        "official ATLAS v6 YAML",
+        "STIX 2 JSON bundle"
+      ],
+      "reference_id_locator": "ATLAS YAML object id or source-native STIX external_id"
+    },
+    {
+      "source_id": "nist_sp800_53",
+      "source_name": "NIST SP 800-53 Security and Privacy Controls",
+      "source_url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "local_input_directory": "knowledge_base/incoming/nist",
+      "record_output": "knowledge_base/nist/records.jsonl",
+      "formats": [
+        "OSCAL JSON/XML catalog"
+      ],
+      "reference_id_locator": "OSCAL control id"
+    },
+    {
+      "source_id": "threagile",
+      "source_name": "Threagile Threat Modeling Toolkit",
+      "source_url": "https://threagile.io/",
+      "local_input_directory": "knowledge_base/incoming/threagile",
+      "record_output": "knowledge_base/threagile/records.jsonl",
+      "formats": [
+        "YAML model",
+        "Markdown",
+        "HTML"
+      ],
+      "reference_id_locator": "YAML model risk_categories key when supplied by the model author; documentation sections have no assigned ID"
+    }
+  ]
+}

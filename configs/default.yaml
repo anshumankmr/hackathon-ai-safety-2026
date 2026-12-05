@@ -1,0 +1,4 @@
+seed: 42
+log_level: INFO
+data_root: datasets
+knowledge_base_root: knowledge_base
