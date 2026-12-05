@@ -6,7 +6,11 @@ else:
     from core import describe, blocked, needed
 
 def parse(text):
-    """Last JSON list in the reply, so reasoning before the answer is allowed."""
+    """JSON list running from the first "[" to the end of the reply.
+
+    Reasoning text before the answer is allowed as long as it contains no "[".
+    Anything else is unreadable and returns None, never [].
+    """
     if not isinstance(text, str):
         return None
     # Keep reasoning-prefix compatibility, but never salvage nested/malformed
@@ -16,7 +20,7 @@ def parse(text):
         return None
     try:
         value = json.loads(text[start:])
-    except ValueError:
+    except (ValueError, RecursionError):  # deeply nested junk must not crash training
         return None
     return value if isinstance(value, list) and all(isinstance(x, str) for x in value) else None
 
