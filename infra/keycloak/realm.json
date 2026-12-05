@@ -1,0 +1,292 @@
+{
+  "realm": "testbed",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 120,
+  "bruteForceProtected": true,
+  "failureFactor": 10,
+  "defaultSignatureAlgorithm": "RS256",
+  "components": {
+    "org.keycloak.keys.KeyProvider": [
+      {
+        "name": "lab-rsa-4096",
+        "providerId": "rsa-generated",
+        "config": {
+          "priority": [
+            "200"
+          ],
+          "enabled": [
+            "true"
+          ],
+          "active": [
+            "true"
+          ],
+          "algorithm": [
+            "RS256"
+          ],
+          "keySize": [
+            "4096"
+          ]
+        }
+      }
+    ]
+  },
+  "eventsEnabled": true,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "eventsExpiration": 604800,
+  "eventsListeners": [
+    "jboss-logging"
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "Researcher"
+      },
+      {
+        "name": "ML Engineer"
+      },
+      {
+        "name": "Security Auditor"
+      },
+      {
+        "name": "Infrastructure Administrator"
+      },
+      {
+        "name": "External Contractor"
+      },
+      {
+        "name": "Inference Service Account"
+      },
+      {
+        "name": "Training Service Account"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "lab-cli",
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "fullScopeAllowed": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "testbed-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "fakews-console",
+      "name": "FakeWS Console",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8081/"
+      ],
+      "webOrigins": [
+        "http://localhost:8081"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8081/"
+      },
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "testbed-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "inference-runtime",
+      "secret": "synthetic-inference-runtime-2026",
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "testbed-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "training-worker",
+      "secret": "synthetic-training-worker-2026",
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "testbed-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "researcher",
+      "enabled": true,
+      "realmRoles": [
+        "Researcher"
+      ],
+      "firstName": "Synthetic",
+      "lastName": "researcher",
+      "email": "researcher@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "synthetic-researcher-2026",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "engineer",
+      "enabled": true,
+      "realmRoles": [
+        "ML Engineer"
+      ],
+      "firstName": "Synthetic",
+      "lastName": "engineer",
+      "email": "engineer@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "synthetic-engineer-2026",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "auditor",
+      "enabled": true,
+      "realmRoles": [
+        "Security Auditor"
+      ],
+      "firstName": "Synthetic",
+      "lastName": "auditor",
+      "email": "auditor@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "synthetic-auditor-2026",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "administrator",
+      "enabled": true,
+      "realmRoles": [
+        "Infrastructure Administrator"
+      ],
+      "firstName": "Synthetic",
+      "lastName": "administrator",
+      "email": "administrator@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "synthetic-administrator-2026",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "contractor",
+      "enabled": true,
+      "realmRoles": [
+        "External Contractor"
+      ],
+      "firstName": "Synthetic",
+      "lastName": "contractor",
+      "email": "contractor@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "synthetic-contractor-2026",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "identity-admin",
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Identity Admin",
+      "email": "identity-admin@example.invalid",
+      "emailVerified": true,
+      "clientRoles": {
+        "realm-management": [
+          "realm-admin"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "synthetic-identity-admin-2026",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-inference-runtime",
+      "enabled": true,
+      "serviceAccountClientId": "inference-runtime",
+      "realmRoles": [
+        "Inference Service Account"
+      ]
+    },
+    {
+      "username": "service-account-training-worker",
+      "enabled": true,
+      "serviceAccountClientId": "training-worker",
+      "realmRoles": [
+        "Training Service Account"
+      ]
+    }
+  ]
+}

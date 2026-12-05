@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::model-weights/models/*",
+        "arn:aws:s3:::training-datasets/synthetic/*",
+        "arn:aws:s3:::model-checkpoints/jobs/*"
+      ]
+    }
+  ]
+}

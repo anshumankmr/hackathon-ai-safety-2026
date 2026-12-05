@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="FakeWS local cloud security console">
+<title>FakeWS Console</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/console.css">
+<script type="module" src="/assets/console.js"></script>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="#overview" aria-label="FakeWS home"><span class="brand-mark">f<span>▰</span></span>Fake<span>WS</span></a>
+<div class="top-divider"></div><span class="console-label">Management Console</span>
+<label class="global-search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search this view" aria-label="Search this view"><kbd>/</kbd></label>
+<span class="environment"><span class="live-dot"></span>LOCAL LAB</span>
+<button class="account" id="account-button" data-action="logout" disabled><span class="avatar">IA</span><span id="account-name">Not signed in</span><span aria-hidden="true">⌄</span></button>
+</header>
+<div class="shell">
+<aside class="sidebar">
+<div class="service-name"><span class="service-icon">◈</span><div>Identity & access<small>FakeWS security console</small></div></div>
+<nav aria-label="Console navigation">
+<a href="#overview" data-view="overview"><span>▦</span>Overview</a>
+<p>ACCESS MANAGEMENT</p>
+<a href="#users" data-view="users"><span>♙</span>Users</a>
+<a href="#roles" data-view="roles"><span>◇</span>Roles & permissions</a>
+<a href="#clients" data-view="clients"><span>▣</span>Service clients</a>
+<a href="#sessions" data-view="sessions"><span>◷</span>Active sessions</a>
+<p>SECURITY & OBSERVABILITY</p>
+<a href="#tokens" data-view="tokens"><span>⌁</span>Tokens & signing keys</a>
+<a href="#events" data-view="events"><span>≡</span>Audit events</a>
+</nav>
+<div class="sidebar-footer"><span class="live-dot"></span>Isolated research environment<br><small>Region: local · Realm: testbed</small><a href="/auth/admin/testbed/console/" target="_blank" rel="noopener">Advanced identity settings ↗</a></div>
+</aside>
+<main id="main" tabindex="-1"><div class="loading">Connecting to your console…</div></main>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="modal"><form id="modal-form"><header><div><p class="eyebrow">IDENTITY & ACCESS</p><h2 id="modal-title"></h2></div><button type="button" class="icon-button" data-action="close-modal" aria-label="Close dialog">×</button></header><div id="modal-content"></div><p class="form-error" id="modal-error" role="alert"></p><footer><button type="button" class="button secondary" data-action="close-modal">Cancel</button><button type="submit" class="button primary" id="modal-submit">Save changes</button></footer></form></dialog>
+</body></html>

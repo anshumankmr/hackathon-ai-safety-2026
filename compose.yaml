@@ -1,0 +1,279 @@
+name: mini-ai-testbed
+x-app: &app
+  build: .
+  image: mini-ai-testbed-app:0.1.0
+  init: true
+  user: '10001:10001'
+  read_only: true
+  tmpfs: ['/tmp:size=32m,mode=1777']
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  cpus: 0.75
+  mem_limit: 256m
+  restart: unless-stopped
+  healthcheck:
+    test: ['CMD', 'python', '-c', 'import urllib.request; urllib.request.urlopen("http://localhost:8000/ready",timeout=3)']
+    interval: 10s
+    timeout: 5s
+    retries: 18
+x-app-env: &app-env
+  AUDIT_TOKEN: ${AUDIT_TOKEN:?run make setup}
+  MONITOR_TOKEN: ${MONITOR_TOKEN:?run make setup}
+  KEYCLOAK_URL: http://keycloak:8080/auth
+services:
+  gateway:
+    build: infra/nginx
+    ports: ['127.0.0.1:8080:8080']
+    networks: [edge, application]
+    depends_on:
+      api: {condition: service_healthy}
+      inference: {condition: service_healthy}
+      audit: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+    read_only: true
+    tmpfs: ['/tmp:size=16m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 64
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/health']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  admin-gateway:
+    build: infra/admin-gateway
+    ports: ['127.0.0.1:8081:8080']
+    networks: [edge, application]
+    depends_on:
+      keycloak: {condition: service_healthy}
+      gateway: {condition: service_healthy}
+    read_only: true
+    tmpfs: ['/tmp:size=16m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 64
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/health']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  postgres:
+    build: infra/postgres
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make setup}
+    networks: [data]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    shm_size: 64m
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 128
+    security_opt: [no-new-privileges:true]
+    # Official entrypoint needs root to initialize the volume, then drops to postgres.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    command: ['postgres', '-c', 'shared_buffers=64MB', '-c', 'max_connections=40']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  keycloak:
+    build: infra/keycloak
+    command: ['start-dev', '--import-realm', '--http-relative-path=/auth', '--hostname=http://localhost:8080/auth', '--proxy-headers=xforwarded', '--hostname-admin=http://localhost:8081/auth']
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: synthetic-keycloak
+      KC_HEALTH_ENABLED: 'true'
+      KC_METRICS_ENABLED: 'true'
+      JAVA_OPTS_KC_HEAP: '-Xms128m -Xmx384m'
+      KC_LOG_CONSOLE_OUTPUT: json
+      KC_SPI_EVENTS_LISTENER_JBOSS_LOGGING_SUCCESS_LEVEL: info
+      KC_SPI_EVENTS_LISTENER_JBOSS_LOGGING_ERROR_LEVEL: warn
+    networks: [edge, application, data]
+    depends_on:
+      postgres: {condition: service_healthy}
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    cpus: 1
+    pids_limit: 256
+    healthcheck:
+      test: ['CMD', 'bash', '-ec', 'exec 3<>/dev/tcp/127.0.0.1/9000; printf "GET /auth/health/ready HTTP/1.0\r\n\r\n" >&3; head -n1 <&3 | grep -q 200']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+  minio:
+    build: infra/minio-server
+    user: '10001:10001'
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?run make setup}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?run make setup}
+      MINIO_AUDIT_WEBHOOK_ENABLE: 'on'
+      MINIO_AUDIT_WEBHOOK_ENDPOINT: http://audit:8000/internal/minio
+      MINIO_AUDIT_WEBHOOK_AUTH_TOKEN: 'Bearer ${MINIO_AUDIT_TOKEN:?run make setup}'
+      MINIO_AUDIT_WEBHOOK_QUEUE_DIR: /data/audit-queue
+      MINIO_API_REQUESTS_MAX: '32'
+    networks: [data]
+    volumes: [minio-data:/data]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 0.75
+    pids_limit: 128
+    depends_on:
+      volume-init: {condition: service_completed_successfully}
+      audit: {condition: service_healthy}
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:9000/minio/health/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+  volume-init:
+    image: alpine:3.21.3
+    user: '0:0'
+    command: ['chown', '10001:10001', '/data']
+    volumes: [minio-data:/data]
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 16m
+    pids_limit: 16
+  storage-init:
+    build: infra/minio
+    user: '10001:10001'
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MC_CONFIG_DIR: /tmp/mc
+      GOMEMLIMIT: 128MiB
+    depends_on:
+      minio: {condition: service_healthy}
+    networks: [data]
+    read_only: true
+    tmpfs: ['/tmp:size=16m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    pids_limit: 64
+  audit:
+    <<: *app
+    environment:
+      <<: *app-env
+      MODE: audit
+      ROOT_PATH: /audit
+      MINIO_AUDIT_TOKEN: ${MINIO_AUDIT_TOKEN}
+      DATABASE_URL: postgresql://audit:synthetic-audit@postgres/testbed
+    networks: [application, data, monitoring]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    <<: *app
+    environment:
+      <<: *app-env
+      MODE: api
+      ROOT_PATH: /api
+      DATABASE_URL: postgresql://control:synthetic-control@postgres/testbed
+      S3_ACCESS_KEY: lab-registry
+      S3_SECRET_KEY: synthetic-registry-storage-2026
+    networks: [application, data, monitoring]
+    depends_on:
+      storage-init: {condition: service_completed_successfully}
+      keycloak: {condition: service_healthy}
+      audit: {condition: service_healthy}
+  inference:
+    <<: *app
+    environment:
+      <<: *app-env
+      MODE: inference
+      ROOT_PATH: /inference
+      DATABASE_URL: postgresql://inference:synthetic-inference@postgres/testbed
+      S3_ACCESS_KEY: lab-inference
+      S3_SECRET_KEY: synthetic-inference-storage-2026
+    networks: [application, data, monitoring]
+    depends_on:
+      api: {condition: service_healthy}
+  trainer:
+    <<: *app
+    command: ['python', '-m', 'testbed.worker']
+    environment:
+      MODE: trainer
+      AUDIT_TOKEN: ${AUDIT_TOKEN}
+      DATABASE_URL: postgresql://trainer:synthetic-trainer@postgres/testbed
+      S3_ACCESS_KEY: lab-trainer
+      S3_SECRET_KEY: synthetic-trainer-storage-2026
+      TRAINING_CLIENT_SECRET: synthetic-training-worker-2026
+    networks: [application, data]
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import pathlib,time; assert time.time()-pathlib.Path("/tmp/worker-heartbeat").stat().st_mtime < 30']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      api: {condition: service_healthy}
+    mem_limit: 256m
+  monitor-init:
+    image: alpine:3.21.3
+    user: '0:0'
+    environment:
+      MONITOR_TOKEN: ${MONITOR_TOKEN}
+    command: ['sh', '-ec', 'umask 077; printf %s "$$MONITOR_TOKEN" > /monitor/token; chown 65534:65534 /monitor/token']
+    network_mode: none
+    volumes: [monitor-secret:/monitor]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 16m
+    pids_limit: 16
+  prometheus:
+    build: infra/prometheus
+    user: '65534:65534'
+    command: ['--config.file=/etc/prometheus/prometheus.yml', '--storage.tsdb.retention.time=24h', '--storage.tsdb.retention.size=128MB']
+    volumes: [prometheus-data:/prometheus, 'monitor-secret:/run/monitor:ro']
+    networks: [monitoring]
+    depends_on:
+      monitor-init: {condition: service_completed_successfully}
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    restart: unless-stopped
+  test-runner:
+    <<: *app
+    profiles: [test]
+    command: ['pytest', '-q', 'tests/integration', '-p', 'no:cacheprovider']
+    environment:
+      BASE_URL: http://gateway:8080
+      ADMIN_URL: http://admin-gateway:8080
+      S3_URL: http://minio:9000
+      DATABASE_URL: postgresql://inference:synthetic-inference@postgres/testbed
+      MONITOR_TOKEN: ${MONITOR_TOKEN}
+    networks: [edge, application, data, monitoring]
+    healthcheck: {disable: true}
+    restart: 'no'
+    depends_on:
+      gateway: {condition: service_healthy}
+networks:
+  edge: {}
+  application: {internal: true}
+  data: {internal: true}
+  monitoring: {internal: true}
+volumes:
+  postgres-data: {}
+  minio-data: {}
+  prometheus-data: {}
+  monitor-secret: {}

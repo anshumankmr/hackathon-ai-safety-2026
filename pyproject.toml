@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools==75.8.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mini-ai-testbed"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi==0.115.11", "uvicorn==0.34.0", "pydantic==2.10.6",
+  "PyJWT[crypto]==2.10.1", "httpx==0.28.1", "boto3==1.37.13",
+  "psycopg[binary]==3.2.6", "numpy==2.2.3", "onnx==1.18.0",
+  "onnxruntime==1.21.0", "prometheus-client==0.21.1",
+]
+[project.optional-dependencies]
+test = ["pytest==8.3.5", "PyYAML==6.0.2"]
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
