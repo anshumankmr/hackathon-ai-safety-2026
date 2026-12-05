@@ -78,6 +78,15 @@
           "title": "Origin",
           "type": "string"
         },
+        "status": {
+          "enum": [
+            "PRESENT",
+            "ABSENT",
+            "UNKNOWN"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
         "value": {
           "anyOf": [
             {
@@ -97,6 +106,7 @@
         }
       },
       "required": [
+        "status",
         "value",
         "origin",
         "evidence"
@@ -335,8 +345,8 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },

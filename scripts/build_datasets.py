@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import yaml
 from testbed.auth import PERMISSIONS
-from testbed.research import Facility, GroundTruth, Threat, MODELS, decide, sha, validate_bundle
+from testbed.research import Facility, GroundTruth, Threat, ThreatScenario, MODELS, decide, sha, validate_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'datasets'
@@ -52,6 +52,7 @@ def main():
     services = [n for n in compose['services'] if n not in ['volume-init','monitor-init','storage-init','test-runner']]
     assets = [dict(id=n, name=n, kind='technical', boundary='data' if n in ['minio','postgres'] else 'monitoring' if n == 'prometheus' else 'application', classification='internal',networks=compose['services'][n]['networks'],resource_limits={k:str(compose['services'][n][k]) for k in ['mem_limit','cpus'] if k in compose['services'][n]}) for n in services]
     assets += [dict(id='external-client',name='User client',kind='technical',boundary='edge',classification='public')]
+    assets += [dict(id='facility-site',name='Synthetic facility site (logical placeholder)',kind='technical',boundary='physical',classification='simulated_sensitive')]
     assets += [dict(id='model-weights',name='Synthetic classifier weights',kind='data',boundary='data',classification='simulated_sensitive'),
                dict(id='audit-records',name='Application audit records',kind='data',boundary='data',classification='internal')]
     assets += [dict(id=b,name=b,kind='data',boundary='data',classification='internal') for b in ['training-datasets','model-checkpoints','audit-artifacts','backups']]
@@ -74,7 +75,8 @@ def main():
             else:
                 origin = 'unknown' if value is None else 'synthetic_assumption'
                 refs = [f'scenario:{id}']
-            evidence[key] = {'value': value, 'origin': origin, 'evidence': refs}
+            status = 'UNKNOWN' if value is None else ('PRESENT' if value is not False else 'ABSENT')
+            evidence[key] = {'status': status, 'value': value, 'origin': origin, 'evidence': refs}
         model_flows = copy.deepcopy(flows)
         if values['transport.tls']:
             for flow in model_flows:
@@ -88,9 +90,9 @@ def main():
         writers={'model-weights':['lab-trainer'],'training-datasets':['lab-trainer'],'model-checkpoints':['lab-trainer'],'audit-artifacts':[],'backups':['lab-backup']}
         if values['storage.human_raw_model_read']:readers['model-weights'].append('lab-researcher')
         buckets=[dict(name=b,versioning_enabled=True,publicly_bound=values['network.storage_public'],read_identities=readers[b],write_identities=writers[b]) for b in readers]
-        return Facility.model_validate(dict(id=id,schema_version='1.0.0',name=name,family_id=family,split=split,
+        return Facility.model_validate(dict(id=id,schema_version='2.0.0',name=name,family_id=family,split=split,
             kind='configured_reference' if reference else 'synthetic_scenario',purpose=purpose,source_refs=sources,
-            boundaries=['edge','application','data','monitoring'],assets=assets,flows=model_flows,facts=evidence,identities=identities,buckets=buckets,
+            boundaries=['edge','application','data','monitoring','physical'],assets=assets,flows=model_flows,facts=evidence,identities=identities,buckets=buckets,
             changes_from=parent,changes=changes or {},scope_note='Software testbed or authored scenario only; physical, personnel, supply-chain and nation-state resistance are not established. No scenario is an executable deployment override.'))
     facilities=[]
     production = {**facts, 'transport.tls':True,'identity.synthetic_credentials':False,
@@ -104,25 +106,50 @@ def main():
             id=f'FAC-{family}-{i:02}'
             facilities.append(record(id,f'{family.title()} scenario {i}',family,split,purpose,{**base,**change},
                 parent=f'FAC-{family}-01' if i>1 else None,changes=change,reference=family=='LAB' and i==1))
-    threats=[Threat.model_validate(t) for t in json.loads((DEST / 'threat_seed.json').read_text())]
+    threats=[Threat.model_validate({**t, 'schema_version':'2.0.0'}) for t in json.loads((DEST / 'threat_seed.json').read_text())]
+    asset_map = {
+        'TH-001':['model-weights','minio'], 'TH-002':['model-weights','inference'], 'TH-003':['keycloak','api'],
+        'TH-004':['gateway','keycloak'], 'TH-005':['minio','external-client'], 'TH-006':['audit','audit-records'],
+        'TH-007':['gateway','inference'], 'TH-008':['keycloak','api'], 'TH-009':['trainer','model-checkpoints'],
+        'TH-010':['trainer','training-datasets'], 'TH-011':['facility-site','model-weights'],
+        'TH-012':['inference','model-weights'], 'TH-013':['facility-site']}
+    boundary_map = {'TH-001':'data','TH-002':'data','TH-003':'application','TH-004':'application','TH-005':'edge',
+        'TH-006':'monitoring','TH-007':'application','TH-008':'application','TH-009':'application','TH-010':'data',
+        'TH-011':'physical','TH-012':'application','TH-013':'physical'}
+    impact_map = {t.id: f"Security impact described by authored scenario: {t.scenario}" for t in threats}
+    scenarios=[]
+    for facility in facilities:
+        asset_ids={a.id for a in facility.assets}
+        for threat in threats:
+            scenarios.append(ThreatScenario.model_validate({**threat.model_dump(),
+                'id':f'SC-{facility.id}-{threat.id}','facility_id':facility.id,'threat_id':threat.id,
+                'relevant_asset_refs':[a for a in asset_map[threat.id] if a in asset_ids],
+                'trust_boundary':boundary_map[threat.id],
+                'applicable_preconditions':[p.model_dump() for p in threat.preconditions],
+                'security_impact':impact_map[threat.id]}))
     outcomes=[]
     for facility in facilities:
         for threat in threats:
+            scenario=next(s for s in scenarios if s.facility_id==facility.id and s.threat_id==threat.id)
             label=decide(facility,threat)
             used=list(dict.fromkeys([p.fact for p in threat.preconditions]+[threat.unsafe_when.fact]))
             outcomes.append(GroundTruth(id=f'GT-{facility.id}-{threat.id}',facility_id=facility.id,threat_id=threat.id,
+                scenario_id=scenario.id,expected_asset_refs=scenario.relevant_asset_refs,
                 split=facility.split,label=label,severity=threat.severity if label=='finding' else 'info',
                 expected_finding=f'{label}: {threat.title}. Evidence is limited to the stated facts; this is an authored scenario oracle.',
                 evidence=[f'fact:{facility.id}:{k}' for k in used],control_refs=threat.control_refs))
-    actors=[MODELS['d4_adversary_intelligence'].model_validate(a) for a in json.loads((DEST / 'adversary_seed.json').read_text())]
-    bundles={'d1_facilities':facilities,'d2_threats':threats,'d3_ground_truth':outcomes,'d4_adversary_intelligence':actors}
+    actors=[MODELS['d4_adversary_intelligence'].model_validate({**a, 'schema_version':'2.0.0',
+        'attribution_confidence':'unknown',
+        'attribution_confidence_basis':'The selected public ATT&CK uses relationships provide no calibrated attribution confidence for this record.',
+        'publication_date':None}) for a in json.loads((DEST / 'adversary_seed.json').read_text())]
+    bundles={'d1_facilities':facilities,'d2_threats':scenarios,'d3_ground_truth':outcomes,'d4_adversary_intelligence':actors}
     for name, records in bundles.items():
         (DEST / f'{name}.jsonl').write_text(''.join(x.model_dump_json()+'\n' for x in records))
     schema_dir=DEST/'schemas';schema_dir.mkdir(exist_ok=True)
     for name, model in MODELS.items(): write_json(schema_dir/f'{name}.schema.json',model.model_json_schema())
     tracked=['scripts/build_datasets.py','src/testbed/research.py','src/testbed/app.py','src/testbed/worker.py','infra/postgres/init.sql','infra/minio/init.sh','infra/nginx/nginx.conf','infra/admin-gateway/nginx.conf','infra/minio/policies/researcher.json','infra/minio/policies/registry.json','compose.yaml','infra/keycloak/realm.json','infra/minio/policies/inference.json','infra/minio/policies/trainer.json','src/testbed/auth.py','src/testbed/model.py']
     files=[f'{name}.jsonl' for name in bundles]+['source_registry.json','reference_catalog.json','threat_seed.json','adversary_seed.json']
-    manifest={'schema_version':'1.0.0','release':'fakews-research-seed-0.1.0','as_of':AS_OF,
+    manifest={'schema_version':'2.0.0','release':'fakews-research-seed-1.0.0','as_of':AS_OF,
         'counts':{name:len(records) for name,records in bundles.items()},'sha256':{f:sha(DEST/f) for f in files},
         'repository_inputs':{f:sha(ROOT/f) for f in tracked},
         'schema_sha256':{p.name:sha(p) for p in sorted(schema_dir.glob('*.json'))},

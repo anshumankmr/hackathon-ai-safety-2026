@@ -1,0 +1,48 @@
+{
+  "asset_count": 436,
+  "compute_node_count": 126,
+  "contradictory_control_records": 6,
+  "control_state_counts": {
+    "ABSENT": 20,
+    "PRESENT": 219,
+    "UNKNOWN": 31
+  },
+  "dataset": "AIDCSB synthetic AI data-centre facilities",
+  "gpu_cluster_count": 40,
+  "jsonl_sha256": "ba1a45931bf3f24c7574ded4dd8fb78a6f7fa084a97c4b7503d2b8aa76fb97ec",
+  "negative_weakness_records": 12,
+  "parameters": {
+    "control_names": [
+      "privileged_mfa",
+      "vendor_approval",
+      "vendor_time_bound_access",
+      "network_segmentation",
+      "model_storage_immutability",
+      "backup_isolation",
+      "pipeline_artifact_provenance",
+      "supplier_integrity_verification",
+      "monitoring_alerting"
+    ],
+    "scenario_classes": [
+      "secure",
+      "single_weakness",
+      "interacting_weaknesses",
+      "incomplete",
+      "contradictory"
+    ]
+  },
+  "positive_secure_records": 6,
+  "random_generator": "Python random.Random (MT19937)",
+  "record_count": 30,
+  "requested_count": 30,
+  "scenario_class_counts": {
+    "contradictory": 6,
+    "incomplete": 6,
+    "interacting_weaknesses": 6,
+    "secure": 6,
+    "single_weakness": 6
+  },
+  "schema_version": "1.0.0",
+  "seed": 42,
+  "unknown_control_records": 12
+}

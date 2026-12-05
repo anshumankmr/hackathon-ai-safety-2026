@@ -27,6 +27,13 @@
       "title": "Accepted In Local Lab",
       "type": "boolean"
     },
+    "applicable_preconditions": {
+      "items": {
+        "$ref": "#/$defs/Predicate"
+      },
+      "title": "Applicable Preconditions",
+      "type": "array"
+    },
     "category": {
       "title": "Category",
       "type": "string"
@@ -38,6 +45,10 @@
       "minItems": 1,
       "title": "Control Refs",
       "type": "array"
+    },
+    "facility_id": {
+      "title": "Facility Id",
+      "type": "string"
     },
     "id": {
       "title": "Id",
@@ -65,14 +76,26 @@
       "title": "Reference Out Of Scope",
       "type": "boolean"
     },
+    "relevant_asset_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Relevant Asset Refs",
+      "type": "array"
+    },
     "scenario": {
       "title": "Scenario",
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
+      "type": "string"
+    },
+    "security_impact": {
+      "title": "Security Impact",
       "type": "string"
     },
     "severity": {
@@ -100,8 +123,16 @@
       "title": "Technique Refs",
       "type": "array"
     },
+    "threat_id": {
+      "title": "Threat Id",
+      "type": "string"
+    },
     "title": {
       "title": "Title",
+      "type": "string"
+    },
+    "trust_boundary": {
+      "title": "Trust Boundary",
       "type": "string"
     },
     "unsafe_when": {
@@ -119,8 +150,14 @@
     "source_refs",
     "technique_refs",
     "control_refs",
-    "recommendation"
+    "recommendation",
+    "threat_id",
+    "facility_id",
+    "relevant_asset_refs",
+    "trust_boundary",
+    "applicable_preconditions",
+    "security_impact"
   ],
-  "title": "Threat",
+  "title": "ThreatScenario",
   "type": "object"
 }
