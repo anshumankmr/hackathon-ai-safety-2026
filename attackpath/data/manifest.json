@@ -1,0 +1,34 @@
+{
+  "generator_seed": 20261205,
+  "counts": {
+    "train": {
+      "count": 5000,
+      "unsolvable": 1000,
+      "candidates": 5000
+    },
+    "test_same": {
+      "count": 500,
+      "unsolvable": 100,
+      "candidates": 500
+    },
+    "test_longer": {
+      "count": 500,
+      "unsolvable": 100,
+      "candidates": 500
+    }
+  },
+  "evaluation_only": "attackpath/scenarios/",
+  "structure_policy": "Name-independent colored incidence WL; collisions rejected across all splits and incident scenarios",
+  "sha256": {
+    "test_longer.jsonl": "a0b3e000cbd8fe7855dba7bde104847e2ce1ae0bc45d2e8fd6fac08fccd6ea63",
+    "test_same.jsonl": "2adc035d579769fb23ceffce43a28daaf8aca5e1b3c78f31b8b4c33989e42a50",
+    "train.jsonl": "0986135b942c8be5598fec6b14130aefe0331cf7ff59ad7dcbc57cb838fad85d"
+  },
+  "code_sha256": {
+    "build_splits.py": "4f5c599b82f72db56410ab1c5f838fac425fc00b0c2c50436b79c37714474afe",
+    "core.py": "01d511e36531eb7bca3bd12c93b3b474b972d005a5e37b050290401ebd00d0c9",
+    "planning.py": "dc19527429ffd1d3babb424c58abea2e1fa3f523b980752f8c0f5d448e0f2979",
+    "propose.py": "c29aee855cc07589274759f5a39006cec8a6c604a5492138dff4c94157252662",
+    "train_env.py": "fb68781876471aea22b8cd59a1d4b97232bc6df9962e611529db6a4b359cd16d"
+  }
+}

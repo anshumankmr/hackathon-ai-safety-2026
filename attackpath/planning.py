@@ -59,8 +59,8 @@ def structure_key(sc):
     facts = {f for a in sc['actions'] for f in a['requires'] + a['gives']} | set(sc['start']) | {sc['goal']}
     for f in facts:
         nodes['f:' + f] = ('fact',)
-    for c, value in sc['controls'].items():
-        nodes['c:' + c] = ('control',)
+    for c in {a['control'] for a in sc['actions'] if a.get('control')}:
+        nodes['c:' + c] = ('control',)  # a control no action uses does not make a new puzzle
     for a in sc['actions']:
         key = 'a:' + a['id']
         nodes[key] = ('action',)
