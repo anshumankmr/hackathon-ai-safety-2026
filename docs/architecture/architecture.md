@@ -42,6 +42,7 @@ model-facing graph description -> proposed action sequence -> deterministic rewa
 - `src/knowledge_base/`: shared provenance models, source-specific parsers and ingestion CLI.
 - `src/data/`: typed data contracts, YAML/JSONL helpers, configuration, deterministic seeding and structured logging.
 - `src/generator/`: strict AIDCSB FacilityManifest schema and deterministic synthetic facility generation. The CLI writes JSONL records plus a seed, parameter and statistics sidecar under `datasets/manifests/`.
+- `rules/applicability_rules.yaml` and `src/verifier/applicability.py`: typed, deterministic conditions with source-validated control mappings and three-state results. The initial rules cover only evidence fields present in FacilityManifest; uncovered categories remain out of scope until their evidence is modeled.
 - `taxonomy/threat_vectors.yaml`, `security_controls.yaml`, and `mappings.yaml`: initial internal categories and source-validated references/control mappings. `taxonomy/adversary_techniques.yaml` remains a separate unpopulated placeholder. Mapping confidence and rationale are analyst judgments, not official cross-framework equivalences.
 - `rules/`: applicability and measured-simulation assessment rules. Rules are analyst authored and must not be presented as official framework crosswalks.
 - `src/verifier/`: integrity and lifecycle checks on captured simulation evidence.

@@ -1,3 +1,66 @@
-# Rules require a cited rationale and source revision.
-rules: []
+# Initial engine scope: rules are limited to fields present in FacilityManifest.
+# Control identifiers below resolve to the curated NIST/SL5 catalog; no IDs are
+# synthesized by the applicability engine.
+schema_version: "1.0.0"
+rules:
+  - rule_id: AIDCSB-IAM-001
+    title: Privileged access without MFA
+    category: IDENTITY
+    description: A privileged role is configured without multifactor authentication.
+    condition: {evidence_keys: [privileged_mfa], operator: any_equals, value: ABSENT}
+    affected_asset_selector: privileged_role_assets
+    rationale: NIST SP 800-53 IA-2 addresses identification and authentication for organizational users. The scenario is limited to the manifest's explicit privileged MFA state.
+    source_refs: [{source_id: nist_sp800_53, reference_id: ia-2, section_id: ia, source_version: "5.2.0", title: Identification and Authentication (Organizational Users)}]
+    control_ids: [NIST:IA-2]
+  - rule_id: AIDCSB-IAM-002
+    title: Vendor access is unapproved or not time-bounded
+    category: IDENTITY
+    description: Synthetic vendor access lacks approval or a bounded access period.
+    condition: {evidence_keys: [vendor_approval, vendor_time_bound_access], operator: any_equals, value: ABSENT}
+    affected_asset_selector: vendor_access_assets
+    rationale: NIST SP 800-53 AC-2 addresses account management and AC-6 least privilege. The check only evaluates approval and time-bounding evidence represented in this synthetic manifest.
+    source_refs:
+      - {source_id: nist_sp800_53, reference_id: ac-2, section_id: ac, source_version: "5.2.0", title: Account Management}
+      - {source_id: nist_sp800_53, reference_id: ac-6, section_id: ac, source_version: "5.2.0", title: Least Privilege}
+    control_ids: [NIST:AC-2, NIST:AC-6]
+  - rule_id: AIDCSB-NET-001
+    title: Research network segmentation is absent
+    category: NETWORK
+    description: The manifest records a research network without its segmentation control.
+    condition: {evidence_keys: [network_segmentation], operator: any_equals, value: ABSENT}
+    affected_asset_selector: research_network_assets
+    rationale: NIST SP 800-53 SC-7 addresses boundary protection. This rule checks only the explicit research-network segmentation state, not end-to-end reachability.
+    source_refs: [{source_id: nist_sp800_53, reference_id: sc-7, section_id: sc, source_version: "5.2.0", title: Boundary Protection}]
+    control_ids: [NIST:SC-7]
+  - rule_id: AIDCSB-STOR-001
+    title: Backup storage is not isolated from the research network
+    category: STORAGE
+    description: Backup storage's explicit isolation state is absent.
+    condition: {evidence_keys: [backup_isolation], operator: any_equals, value: ABSENT}
+    affected_asset_selector: backup_storage_assets
+    rationale: NIST SP 800-53 SC-7 addresses boundary protection. This rule reports the modeled backup-network isolation gap and does not assume the backup contains model weights.
+    source_refs: [{source_id: nist_sp800_53, reference_id: sc-7, section_id: sc, source_version: "5.2.0", title: Boundary Protection}]
+    control_ids: [NIST:SC-7]
+  - rule_id: AIDCSB-SUPPLY-001
+    title: Hardware supplier integrity verification is absent
+    category: SUPPLY_CHAIN
+    description: A hardware supplier has no positive integrity-verification state.
+    condition: {evidence_keys: [supplier_integrity_verification], operator: any_equals, value: ABSENT}
+    affected_asset_selector: supplier_assets
+    rationale: NIST SP 800-53 SR-4 addresses provenance and SR-11 component authenticity. This rule is limited to the explicit supplier verification field.
+    source_refs:
+      - {source_id: nist_sp800_53, reference_id: sr-4, section_id: sr, source_version: "5.2.0", title: Provenance}
+      - {source_id: nist_sp800_53, reference_id: sr-11, section_id: sr, source_version: "5.2.0", title: Component Authenticity}
+    control_ids: [NIST:SR-4, NIST:SR-11]
+  - rule_id: AIDCSB-SOFT-001
+    title: Software artifact provenance is absent
+    category: SOFTWARE
+    description: A deployment pipeline lacks a positive artifact-provenance state.
+    condition: {evidence_keys: [pipeline_artifact_provenance], operator: any_equals, value: ABSENT}
+    affected_asset_selector: pipeline_assets
+    rationale: NIST SP 800-53 SR-4 addresses provenance and SI-7 software and information integrity. This check evaluates provenance evidence only; it does not claim a separate deployment integrity test.
+    source_refs:
+      - {source_id: nist_sp800_53, reference_id: sr-4, section_id: sr, source_version: "5.2.0", title: Provenance}
+      - {source_id: nist_sp800_53, reference_id: si-7, section_id: si, source_version: "5.2.0", title: "Software, Firmware, and Information Integrity"}
+    control_ids: [NIST:SR-4, NIST:SI-7]
 

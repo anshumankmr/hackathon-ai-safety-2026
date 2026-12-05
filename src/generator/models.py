@@ -134,6 +134,7 @@ class MonitoringSystem(SentinelModel):
 class ControlEvidence(SentinelModel):
     state: ConfigState
     conflicting_observations: list[Literal["PRESENT", "ABSENT"]] = Field(default_factory=list)
+    evidence_refs: list[str] = Field(min_length=1)
     evidence_note: str = Field(min_length=1)
 
     @model_validator(mode="after")

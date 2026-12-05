@@ -9,7 +9,7 @@
   },
   "dataset": "AIDCSB synthetic AI data-centre facilities",
   "gpu_cluster_count": 40,
-  "jsonl_sha256": "ba1a45931bf3f24c7574ded4dd8fb78a6f7fa084a97c4b7503d2b8aa76fb97ec",
+  "jsonl_sha256": "939c16f09301860e9bd82df8bd9a0b018939c04ca4c847e20e3e39859050529d",
   "negative_weakness_records": 12,
   "parameters": {
     "control_names": [

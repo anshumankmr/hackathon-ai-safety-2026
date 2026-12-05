@@ -18,6 +18,7 @@ dependencies = [
 test = ["pytest==8.3.5"]
 dev = ["pytest==8.3.5"]
 pdf = ["pypdf>=4.0,<7", "cryptography>=41"]
+model = ["torch>=2.2", "transformers>=4.45", "accelerate>=1.0", "bitsandbytes>=0.44"]
 
 # Preserve the service's testbed imports and the scaffold's src.* imports.
 [tool.setuptools.package-dir]

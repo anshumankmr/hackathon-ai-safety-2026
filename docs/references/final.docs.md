@@ -752,7 +752,7 @@ Your earlier analysis correctly identifies the facility generator and rule verif
 
 ---
 
-## Prompt 7 — Generate ground truth and dataset splits
+## Prompt 7 — Generate ground truth and dataset splits ~
 
 ```text
 Implement the ground-truth generation and dataset quality pipeline.
@@ -833,7 +833,7 @@ Start with 30 facilities, review the labels, fix the rules and then scale.
 Your previous plan proposed human validation before spending substantial compute on model training. 
 
 ---
-
+---*---
 # 4. Model pipeline development: what models and techniques should you use?
 
 Now comes your actual ML work.

@@ -1,0 +1,21 @@
+provider: local_huggingface
+model:
+  id: meta-llama/Llama-3.1-8B-Instruct
+  revision: null
+  local_files_only: true
+  trust_remote_code: false
+hardware:
+  device_map: auto
+  torch_dtype: auto
+  quantization: 4bit
+  compute_dtype: bfloat16
+  double_quant: true
+generation:
+  temperature: 0
+  top_p: 1.0
+  max_new_tokens: 1024
+  repetition_penalty: 1.0
+  seed: 42
+runtime:
+  timeout_seconds: 120
+  max_retries: 0

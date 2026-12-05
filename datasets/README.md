@@ -95,6 +95,16 @@ The directory output contains `aidcsb_facilities.jsonl` and `aidcsb_facilities.s
 
 The AIDCSB output is a new generator dataset, separate from the existing FakeWS D1–D4 seed bundle and its release manifest. Review its statistics and validate downstream ground truth independently before using it as a benchmark.
 
+## Applicability engine
+
+The initial rule set in `rules/applicability_rules.yaml` contains six deterministic checks supported by current AIDCSB evidence fields: privileged MFA, vendor approval/time-bounding, research-network segmentation, backup-storage isolation, hardware supplier integrity verification and software artifact provenance. Run all generated facilities with:
+
+```sh
+python -m src.verifier.applicability_cli --input datasets/manifests/aidcsb_facilities.jsonl --output reports/applicability_evaluations.jsonl
+```
+
+Each result includes the rule, tri-state classification, affected assets, synthetic evidence references, missing information, verified control IDs and rationale. Missing or conflicting evidence produces `UNKNOWN`. These are analyst-authored prototype rules, not expert-reviewed facility findings; encryption, physical access, personnel lifecycle and several monitoring/governance rules await the evidence fields needed to evaluate them.
+
 ## Attribution and publication
 
 Upstream names/IDs retain their respective attribution and terms. SL5 additions carry CC BY 4.0, with distinct NIST provenance noted by the publisher. NIST content is public-domain material subject to its notices. MITRE ATT&CK and ATLAS upstream terms still apply. RAND's report body is not redistributed; it is cited through original, limited analyst summaries. Threagile code/native schemas are not copied. Do not describe these analyst-created mappings as official crosswalks or certified compliance results.

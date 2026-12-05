@@ -231,11 +231,13 @@ def _make_facility(index: int, count: int, seed: int, rng: random.Random, scenar
         value = plan[control]
         if control in contradictory:
             evidence[control] = ControlEvidence(state="UNKNOWN", conflicting_observations=["PRESENT", "ABSENT"],
+                evidence_refs=[f"synthetic-evidence:{facility_id}:controls:{control}:observation-1", f"synthetic-evidence:{facility_id}:controls:{control}:observation-2"],
                 evidence_note="Synthetic sources intentionally disagree; neither observation is treated as truth.")
         elif control in unknown:
-            evidence[control] = ControlEvidence(state="UNKNOWN", evidence_note="Synthetic scenario omits sufficient evidence.")
+            evidence[control] = ControlEvidence(state="UNKNOWN", evidence_refs=[f"synthetic-evidence:{facility_id}:controls:{control}:missing"], evidence_note="Synthetic scenario omits sufficient evidence.")
         else:
             evidence[control] = ControlEvidence(state=value,
+                evidence_refs=[f"synthetic-evidence:{facility_id}:controls:{control}"],
                 evidence_note="Synthetic configuration claim; not an observed real facility control.")
 
     metadata_parameters: dict[str, str | int | bool | list[str] | dict[str, str]] = {
