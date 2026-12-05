@@ -46,3 +46,11 @@ datasets-export:
 # Explicit network operation; normal build/validation/export remain offline.
 datasets-sources-check:
 	$(DATASET_PYTHON) scripts/verify_dataset_sources.py
+
+.PHONY: simulate
+simulate:
+	python3 scripts/run_simulations.py
+
+.PHONY: experiment
+experiment:
+	$(DATASET_PYTHON) -m src.experiments.run

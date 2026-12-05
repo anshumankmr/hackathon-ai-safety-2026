@@ -1,0 +1,48 @@
+{
+  "as_of": "2026-12-05",
+  "counts": {
+    "d1_facilities": 12,
+    "d2_threats": 13,
+    "d3_ground_truth": 156,
+    "d4_adversary_intelligence": 4
+  },
+  "execution_safety": "Variants describe facts only. No deployment mutation, attack tool or LLM agent is included.",
+  "ground_truth_status": "Rule-generated authored scenario labels; not expert-adjudicated security ground truth.",
+  "release": "fakews-research-seed-0.1.0",
+  "repository_inputs": {
+    "compose.yaml": "8710e083e5dc8c8cc518189c788c37e840acff2b8c62b2d1932b62608a70d764",
+    "infra/admin-gateway/nginx.conf": "31f09182eb7b9ea7a285cf8403eb98e440c5bb23f7f5cb22141c3dbcbacd1562",
+    "infra/keycloak/realm.json": "1f7ccdac3a2dd727921c544e904c9aef55631ede85dcb27b8ad6a88d96d67e16",
+    "infra/minio/init.sh": "28668dcfee05839c4b3aa27bb51873007fe5f130cbc8906773537108a7bc9f94",
+    "infra/minio/policies/inference.json": "132a85adbfd69b2bfe81ae90c8790a59be44237d7e1eeacfc3c999b3df2151f5",
+    "infra/minio/policies/registry.json": "132a85adbfd69b2bfe81ae90c8790a59be44237d7e1eeacfc3c999b3df2151f5",
+    "infra/minio/policies/researcher.json": "9d1567f6c209cc8fb03d9552ca86f2f252640bc62248b0b5d0e1124d3f7f4c03",
+    "infra/minio/policies/trainer.json": "9274b0acd84c17cd003d4b75f16bccf9847e2442f9f0aa03656a1c9149407f7b",
+    "infra/nginx/nginx.conf": "58f66efbcdadcb3415b40241077aa476aadc368ea3764dcc97c07ba79613dd21",
+    "infra/postgres/init.sql": "f970c467107c7b4d442c6eb15e86fba629fd80f400bbe997083a8e035e6043f6",
+    "scripts/build_datasets.py": "f46633d04169bdff62342c1fe61c814026aa9fd288596913b3d3fec9b9544546",
+    "src/testbed/app.py": "2b915fc8caf5d9295b4b4ac60da2428371981ed224f885129d025d0830f28673",
+    "src/testbed/auth.py": "5e3b00a9c5504ef4e8c540f8f9703aa92f72702237d5eafc821ca031711c32f4",
+    "src/testbed/model.py": "8705d20dcc00dd3ddc54b1a1f018220fcaf20468838fb0898357f7f0d3cb4b4f",
+    "src/testbed/research.py": "b33c592c5b55b31cfb8fd2eb230b6aba2cb0c08f2594e7a3f44fd438640d41d6",
+    "src/testbed/worker.py": "043fea751b5f2caf0fa7a3c273d8fe2c88b39ebece966d344e1b734ec71bc72e"
+  },
+  "schema_sha256": {
+    "d1_facilities.schema.json": "b98736efe4b4124da9f43b2c21091569939ad7101e45abb054c25ecf351efc2c",
+    "d2_threats.schema.json": "0a4481820af765c6f4d71f7c1cb6c264a89a11a54db6d992e6e055b3e4c53ff5",
+    "d3_ground_truth.schema.json": "cca75962c4cf418c785675d4c412e9bb3d58737686e84624816b798dc5adb282",
+    "d4_adversary_intelligence.schema.json": "abd13ec25f056403d87c21eb486ff1b58d04a87f12b5781cb0d33c8f9d2379ef"
+  },
+  "schema_version": "1.0.0",
+  "sha256": {
+    "adversary_seed.json": "d8628e358133af61a4f9aedec442afc660f27e7510470ad63c3dc5a2fe4a9e9b",
+    "d1_facilities.jsonl": "6761f589739c2b25231979eb10b13940a9574e01fe2315966e210ef16a35c11b",
+    "d2_threats.jsonl": "211328866347a9eb097865d1f48d5268fe90f7712494edb8c3786705405a110c",
+    "d3_ground_truth.jsonl": "dbba10c809e5db37454ab55ba9af4509e26acdbebae2454b258fa9fc00d6c5a9",
+    "d4_adversary_intelligence.jsonl": "78120057e21a7d3bfe69fc89cf714f7ec3a43cc8815f6378544c3fe66861c579",
+    "reference_catalog.json": "036754ecdad4ec04a23d9ab487b7e952725284917a492940276b9ee8ee2eabcf",
+    "source_registry.json": "5827750b16f27d1e238a4b03699d489b06a63aeb789ca841377e7b70c3be317f",
+    "threat_seed.json": "2f6b53067ff6fe345d5b7e2b38c2f8a303057c0c54737057f5df0343f4f3eda5"
+  },
+  "split_policy": "All members of a facility family share one split. This tiny seed is not a statistically representative benchmark."
+}

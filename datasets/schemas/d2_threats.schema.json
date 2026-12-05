@@ -1,0 +1,126 @@
+{
+  "$defs": {
+    "Predicate": {
+      "additionalProperties": false,
+      "properties": {
+        "equals": {
+          "title": "Equals",
+          "type": "boolean"
+        },
+        "fact": {
+          "title": "Fact",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact",
+        "equals"
+      ],
+      "title": "Predicate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "accepted_in_local_lab": {
+      "default": false,
+      "title": "Accepted In Local Lab",
+      "type": "boolean"
+    },
+    "category": {
+      "title": "Category",
+      "type": "string"
+    },
+    "control_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Control Refs",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "mapping_basis": {
+      "const": "analyst_interpretation",
+      "default": "analyst_interpretation",
+      "title": "Mapping Basis",
+      "type": "string"
+    },
+    "preconditions": {
+      "items": {
+        "$ref": "#/$defs/Predicate"
+      },
+      "title": "Preconditions",
+      "type": "array"
+    },
+    "recommendation": {
+      "title": "Recommendation",
+      "type": "string"
+    },
+    "reference_out_of_scope": {
+      "default": false,
+      "title": "Reference Out Of Scope",
+      "type": "boolean"
+    },
+    "scenario": {
+      "title": "Scenario",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "source_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Source Refs",
+      "type": "array"
+    },
+    "technique_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Technique Refs",
+      "type": "array"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "unsafe_when": {
+      "$ref": "#/$defs/Predicate"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "category",
+    "scenario",
+    "preconditions",
+    "unsafe_when",
+    "severity",
+    "source_refs",
+    "technique_refs",
+    "control_refs",
+    "recommendation"
+  ],
+  "title": "Threat",
+  "type": "object"
+}

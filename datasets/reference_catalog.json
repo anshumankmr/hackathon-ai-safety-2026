@@ -1,0 +1,475 @@
+{
+  "schema_version": "1.0.0",
+  "references": {
+    "NIST:AC-2": {
+      "id": "NIST:AC-2",
+      "title": "Account Management",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "ac-2"
+    },
+    "SL5:AC-2": {
+      "id": "SL5:AC-2",
+      "title": "Account Management",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:AC-3": {
+      "id": "NIST:AC-3",
+      "title": "Access Enforcement",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "ac-3"
+    },
+    "SL5:AC-3": {
+      "id": "SL5:AC-3",
+      "title": "Access Enforcement",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:AC-4": {
+      "id": "NIST:AC-4",
+      "title": "Information Flow Enforcement",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "ac-4"
+    },
+    "SL5:AC-4": {
+      "id": "SL5:AC-4",
+      "title": "Information Flow Enforcement",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:AC-4(9)": {
+      "id": "NIST:AC-4(9)",
+      "title": "Human Reviews",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "ac-4.9"
+    },
+    "SL5:AC-4(9)": {
+      "id": "SL5:AC-4(9)",
+      "title": "Human Reviews",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:AC-4(15)": {
+      "id": "NIST:AC-4(15)",
+      "title": "Detection of Unsanctioned Information",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "ac-4.15"
+    },
+    "SL5:AC-4(15)": {
+      "id": "SL5:AC-4(15)",
+      "title": "Detection of Unsanctioned Information",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:AC-6": {
+      "id": "NIST:AC-6",
+      "title": "Least Privilege",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "ac-6"
+    },
+    "NIST:AU-2": {
+      "id": "NIST:AU-2",
+      "title": "Event Logging",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "au-2"
+    },
+    "NIST:AU-3": {
+      "id": "NIST:AU-3",
+      "title": "Content of Audit Records",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "au-3"
+    },
+    "NIST:AU-9": {
+      "id": "NIST:AU-9",
+      "title": "Protection of Audit Information",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "au-9"
+    },
+    "NIST:CM-6": {
+      "id": "NIST:CM-6",
+      "title": "Configuration Settings",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "cm-6"
+    },
+    "NIST:CP-9": {
+      "id": "NIST:CP-9",
+      "title": "System Backup",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "cp-9"
+    },
+    "NIST:IA-2": {
+      "id": "NIST:IA-2",
+      "title": "Identification and Authentication (Organizational Users)",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "ia-2"
+    },
+    "NIST:IA-5": {
+      "id": "NIST:IA-5",
+      "title": "Authenticator Management",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "ia-5"
+    },
+    "NIST:PE-3": {
+      "id": "NIST:PE-3",
+      "title": "Physical Access Control",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "pe-3"
+    },
+    "SL5:PE-3": {
+      "id": "SL5:PE-3",
+      "title": "Physical Access Control",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:RA-3": {
+      "id": "NIST:RA-3",
+      "title": "Risk Assessment",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "ra-3"
+    },
+    "SL5:RA-3": {
+      "id": "SL5:RA-3",
+      "title": "Risk Assessment",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:SC-7": {
+      "id": "NIST:SC-7",
+      "title": "Boundary Protection",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "sc-7"
+    },
+    "SL5:SC-7": {
+      "id": "SL5:SC-7",
+      "title": "Boundary Protection",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:SC-8": {
+      "id": "NIST:SC-8",
+      "title": "Transmission Confidentiality and Integrity",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "sc-8"
+    },
+    "SL5:SC-8": {
+      "id": "SL5:SC-8",
+      "title": "Transmission Confidentiality and Integrity",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:SC-12": {
+      "id": "NIST:SC-12",
+      "title": "Cryptographic Key Establishment and Management",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "sc-12"
+    },
+    "SL5:SC-12": {
+      "id": "SL5:SC-12",
+      "title": "Cryptographic Key Establishment and Management",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:SC-13": {
+      "id": "NIST:SC-13",
+      "title": "Cryptographic Protection",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "sc-13"
+    },
+    "SL5:SC-13": {
+      "id": "SL5:SC-13",
+      "title": "Cryptographic Protection",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:SC-28": {
+      "id": "NIST:SC-28",
+      "title": "Protection of Information at Rest",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "sc-28"
+    },
+    "SL5:SC-28": {
+      "id": "SL5:SC-28",
+      "title": "Protection of Information at Rest",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:SI-4": {
+      "id": "NIST:SI-4",
+      "title": "System Monitoring",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "si-4"
+    },
+    "SL5:SI-4": {
+      "id": "SL5:SI-4",
+      "title": "System Monitoring",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:SI-7": {
+      "id": "NIST:SI-7",
+      "title": "Software, Firmware, and Information Integrity",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "si-7"
+    },
+    "SL5:SI-7": {
+      "id": "SL5:SI-7",
+      "title": "Software, Firmware, and Information Integrity",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "NIST:SR-3": {
+      "id": "NIST:SR-3",
+      "title": "Supply Chain Controls and Processes",
+      "source_id": "nist",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "oscal_id": "sr-3"
+    },
+    "SL5:SR-3": {
+      "id": "SL5:SR-3",
+      "title": "Supply Chain Controls and Processes",
+      "source_id": "sl5",
+      "url": "https://standard.sl5.org/sl5-profile.json",
+      "mapping_note": "Profile selection verified; lab coverage is not implied."
+    },
+    "ATTACK:T1530": {
+      "id": "ATTACK:T1530",
+      "title": "Data from Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1530",
+      "source_id": "attack",
+      "version": "2.2",
+      "object_id": "attack-pattern--3298ce88-1628-43b1-87d9-0b5336b193d7"
+    },
+    "ATTACK:T1565.001": {
+      "id": "ATTACK:T1565.001",
+      "title": "Stored Data Manipulation",
+      "url": "https://attack.mitre.org/techniques/T1565/001",
+      "source_id": "attack",
+      "version": "1.1",
+      "object_id": "attack-pattern--1cfcb312-b8d7-47a4-b560-4b16cc677292"
+    },
+    "ATTACK:T1098": {
+      "id": "ATTACK:T1098",
+      "title": "Account Manipulation",
+      "url": "https://attack.mitre.org/techniques/T1098",
+      "source_id": "attack",
+      "version": "2.8",
+      "object_id": "attack-pattern--a10641f4-87b4-45a3-a906-92a149cb2c27"
+    },
+    "ATTACK:T1606": {
+      "id": "ATTACK:T1606",
+      "title": "Forge Web Credentials",
+      "url": "https://attack.mitre.org/techniques/T1606",
+      "source_id": "attack",
+      "version": "1.5",
+      "object_id": "attack-pattern--94cb00a4-b295-4d06-aa2b-5653b9c1be9c"
+    },
+    "ATTACK:T1070": {
+      "id": "ATTACK:T1070",
+      "title": "Indicator Removal",
+      "url": "https://attack.mitre.org/techniques/T1070",
+      "source_id": "attack",
+      "version": "3.0",
+      "object_id": "attack-pattern--799ace7f-e227-4411-baa0-8868704f2a69"
+    },
+    "ATTACK:T1040": {
+      "id": "ATTACK:T1040",
+      "title": "Network Sniffing",
+      "url": "https://attack.mitre.org/techniques/T1040",
+      "source_id": "attack",
+      "version": "1.7",
+      "object_id": "attack-pattern--3257eb21-f9a7-4430-8de1-d8b6e288f529"
+    },
+    "ATTACK:T1078": {
+      "id": "ATTACK:T1078",
+      "title": "Valid Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078",
+      "source_id": "attack",
+      "version": "3.0",
+      "object_id": "attack-pattern--b17a1a56-e99c-403c-8948-561df0cffe81"
+    },
+    "ATTACK:T1195.002": {
+      "id": "ATTACK:T1195.002",
+      "title": "Compromise Software Supply Chain",
+      "url": "https://attack.mitre.org/techniques/T1195/002",
+      "source_id": "attack",
+      "version": "1.1",
+      "object_id": "attack-pattern--bd369cd9-abb8-41ce-b5bb-fff23ee86c00"
+    },
+    "ATTACK:T1005": {
+      "id": "ATTACK:T1005",
+      "title": "Data from Local System",
+      "url": "https://attack.mitre.org/techniques/T1005",
+      "source_id": "attack",
+      "version": "1.8",
+      "object_id": "attack-pattern--3c4a2599-71ee-4405-ba1e-0e28414b4bc5"
+    },
+    "ATTACK:T1110.001": {
+      "id": "ATTACK:T1110.001",
+      "title": "Password Guessing",
+      "url": "https://attack.mitre.org/techniques/T1110/001",
+      "source_id": "attack",
+      "version": "1.7",
+      "object_id": "attack-pattern--09c4c11e-4fa1-4f8c-8dad-3cf8e69ad119"
+    },
+    "ATTACK:T1528": {
+      "id": "ATTACK:T1528",
+      "title": "Steal Application Access Token",
+      "url": "https://attack.mitre.org/techniques/T1528",
+      "source_id": "attack",
+      "version": "1.5",
+      "object_id": "attack-pattern--890c9858-598c-401d-a4d5-c67ebcdd703a"
+    },
+    "ATTACK:T1078.004": {
+      "id": "ATTACK:T1078.004",
+      "title": "Cloud Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/004",
+      "source_id": "attack",
+      "version": "2.0",
+      "object_id": "attack-pattern--f232fa7a-025c-4d43-abc7-318e81a73d65"
+    },
+    "ATLAS:AML.T0010.001": {
+      "id": "ATLAS:AML.T0010.001",
+      "title": "Software",
+      "source_id": "atlas",
+      "url": "https://atlas.mitre.org/techniques/AML.T0010.001"
+    },
+    "ATLAS:AML.T0010.003": {
+      "id": "ATLAS:AML.T0010.003",
+      "title": "Model Repository",
+      "source_id": "atlas",
+      "url": "https://atlas.mitre.org/techniques/AML.T0010.003"
+    },
+    "ATLAS:AML.T0025": {
+      "id": "ATLAS:AML.T0025",
+      "title": "Exfiltration via Cyber Means",
+      "source_id": "atlas",
+      "url": "https://atlas.mitre.org/techniques/AML.T0025"
+    },
+    "ATLAS:AML.T0020": {
+      "id": "ATLAS:AML.T0020",
+      "title": "Training Data Poisoning",
+      "source_id": "atlas",
+      "url": "https://atlas.mitre.org/techniques/AML.T0020"
+    },
+    "ATLAS:AML.T0005.001": {
+      "id": "ATLAS:AML.T0005.001",
+      "title": "Replicate Behavior from Model Outputs",
+      "source_id": "atlas",
+      "url": "https://atlas.mitre.org/techniques/AML.T0005.001"
+    },
+    "ATLAS:AML.T0012": {
+      "id": "ATLAS:AML.T0012",
+      "title": "Valid Accounts",
+      "source_id": "atlas",
+      "url": "https://atlas.mitre.org/techniques/AML.T0012"
+    },
+    "ATLAS:AML.T0024": {
+      "id": "ATLAS:AML.T0024",
+      "title": "Exfiltration via AI Inference API",
+      "source_id": "atlas",
+      "url": "https://atlas.mitre.org/techniques/AML.T0024"
+    }
+  },
+  "relationship_proofs": {
+    "relationship--4b8bdc58-cfb9-4841-94e9-421b9e08f44f": {
+      "actor_catalog_id": "G0007",
+      "actor_object_id": "intrusion-set--bef4c620-0787-42a8-a96d-b7eb6e85917c",
+      "technique_ref": "ATTACK:T1110.001",
+      "technique_object_id": "attack-pattern--09c4c11e-4fa1-4f8c-8dad-3cf8e69ad119",
+      "relationship_type": "uses",
+      "source_id": "attack"
+    },
+    "relationship--7606ad11-1322-4b97-83b9-aaafaee02c07": {
+      "actor_catalog_id": "G0007",
+      "actor_object_id": "intrusion-set--bef4c620-0787-42a8-a96d-b7eb6e85917c",
+      "technique_ref": "ATTACK:T1078",
+      "technique_object_id": "attack-pattern--b17a1a56-e99c-403c-8948-561df0cffe81",
+      "relationship_type": "uses",
+      "source_id": "attack"
+    },
+    "relationship--44ba0ff1-3858-4b2e-933d-e5dc00b4ca27": {
+      "actor_catalog_id": "G0016",
+      "actor_object_id": "intrusion-set--899ce53f-13a0-479b-a0e4-67d46e241542",
+      "technique_ref": "ATTACK:T1078.004",
+      "technique_object_id": "attack-pattern--f232fa7a-025c-4d43-abc7-318e81a73d65",
+      "relationship_type": "uses",
+      "source_id": "attack"
+    },
+    "relationship--2a26d848-2dc2-4339-92e4-2ac707878f2e": {
+      "actor_catalog_id": "G0016",
+      "actor_object_id": "intrusion-set--899ce53f-13a0-479b-a0e4-67d46e241542",
+      "technique_ref": "ATTACK:T1528",
+      "technique_object_id": "attack-pattern--890c9858-598c-401d-a4d5-c67ebcdd703a",
+      "relationship_type": "uses",
+      "source_id": "attack"
+    },
+    "relationship--2325c0b2-fb89-44e1-9206-e495811f2907": {
+      "actor_catalog_id": "G0032",
+      "actor_object_id": "intrusion-set--c93fccb1-e8e8-42cf-ae33-2ad1d183913a",
+      "technique_ref": "ATTACK:T1098",
+      "technique_object_id": "attack-pattern--a10641f4-87b4-45a3-a906-92a149cb2c27",
+      "relationship_type": "uses",
+      "source_id": "attack"
+    },
+    "relationship--3fe9b64a-6435-4592-9181-2ad50ee93044": {
+      "actor_catalog_id": "G0032",
+      "actor_object_id": "intrusion-set--c93fccb1-e8e8-42cf-ae33-2ad1d183913a",
+      "technique_ref": "ATTACK:T1005",
+      "technique_object_id": "attack-pattern--3c4a2599-71ee-4405-ba1e-0e28414b4bc5",
+      "relationship_type": "uses",
+      "source_id": "attack"
+    },
+    "relationship--10d118e8-c421-486f-a56a-bbe1ed621c62": {
+      "actor_catalog_id": "G0096",
+      "actor_object_id": "intrusion-set--18854f55-ac7c-4634-bd9a-352dd07613b7",
+      "technique_ref": "ATTACK:T1195.002",
+      "technique_object_id": "attack-pattern--bd369cd9-abb8-41ce-b5bb-fff23ee86c00",
+      "relationship_type": "uses",
+      "source_id": "attack"
+    },
+    "relationship--54f6c1c8-f3c7-44a6-9a00-2195e03cf0ae": {
+      "actor_catalog_id": "G0096",
+      "actor_object_id": "intrusion-set--18854f55-ac7c-4634-bd9a-352dd07613b7",
+      "technique_ref": "ATTACK:T1005",
+      "technique_object_id": "attack-pattern--3c4a2599-71ee-4405-ba1e-0e28414b4bc5",
+      "relationship_type": "uses",
+      "source_id": "attack"
+    }
+  }
+}

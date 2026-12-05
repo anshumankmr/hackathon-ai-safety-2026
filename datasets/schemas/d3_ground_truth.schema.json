@@ -1,0 +1,99 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "control_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Control Refs",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "expected_finding": {
+      "title": "Expected Finding",
+      "type": "string"
+    },
+    "facility_id": {
+      "title": "Facility Id",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "label": {
+      "enum": [
+        "finding",
+        "mitigated",
+        "not_applicable",
+        "not_assessed",
+        "accepted_lab_risk",
+        "out_of_scope"
+      ],
+      "title": "Label",
+      "type": "string"
+    },
+    "oracle_basis": {
+      "const": "authored_scenario_rule",
+      "default": "authored_scenario_rule",
+      "title": "Oracle Basis",
+      "type": "string"
+    },
+    "review_status": {
+      "const": "seed_requires_expert_review",
+      "default": "seed_requires_expert_review",
+      "title": "Review Status",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "dev",
+        "test"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "threat_id": {
+      "title": "Threat Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "facility_id",
+    "threat_id",
+    "split",
+    "label",
+    "severity",
+    "expected_finding",
+    "evidence",
+    "control_refs"
+  ],
+  "title": "GroundTruth",
+  "type": "object"
+}

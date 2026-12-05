@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "reviewed_on": "2026-12-05",
+  "sources": [
+    {
+      "id": "sl5",
+      "title": "SL5 Standard for AI Security",
+      "url": "https://standard.sl5.org/",
+      "version": "0.1.4",
+      "snapshot_url": "https://standard.sl5.org/sl5-profile.json",
+      "snapshot_sha256": "973100a06247cd19aa37e5482ab403f2e21a0e60c1436fd01653e6000ad7c31b",
+      "digest_format": "canonical-json",
+      "license_note": "SL5 additions CC BY 4.0; imported NIST content has separate public-domain provenance.",
+      "usage": "Control selection and control-gap context; no compliance assertion."
+    },
+    {
+      "id": "rand",
+      "title": "Securing AI Model Weights: Preventing Theft and Misuse of Frontier Models",
+      "url": "https://www.rand.org/pubs/research_reports/RRA2849-1.html",
+      "version": "2024 report; June 2024 revision",
+      "snapshot_url": null,
+      "snapshot_sha256": null,
+      "digest_format": null,
+      "license_note": "RAND copyright. No report body redistributed; original analyst summaries and links only.",
+      "usage": "Threat framing and defense-in-depth. This seed does not reproduce the complete 38-vector taxonomy."
+    },
+    {
+      "id": "attack",
+      "title": "MITRE ATT&CK Enterprise",
+      "url": "https://attack.mitre.org/",
+      "version": "20.1",
+      "commit": "a8db2f52eb933c9c99060c123e088b3326d3a607",
+      "snapshot_url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/a8db2f52eb933c9c99060c123e088b3326d3a607/enterprise-attack/enterprise-attack.json",
+      "snapshot_sha256": "ae038ecdfc00bd6b91295adf47ec6049ad8a67a426268bba433e53af8e4b0155",
+      "digest_format": "canonical-json",
+      "license_note": "MITRE ATT&CK terms apply to upstream IDs/names. No complete upstream corpus redistributed.",
+      "usage": "Technique identifiers and publicly documented group-to-technique uses relationships."
+    },
+    {
+      "id": "atlas",
+      "title": "MITRE ATLAS",
+      "url": "https://atlas.mitre.org/",
+      "version": "2026.11",
+      "format_version": "6.2.0",
+      "commit": "1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e",
+      "snapshot_url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml",
+      "snapshot_sha256": "30986e4a1097d8604ed724d42497ac4879ab02c0b177b48ddae5954be546bc2a",
+      "digest_format": "yaml-to-canonical-json-dates-as-strings",
+      "license_note": "MITRE ATLAS terms apply to upstream IDs/names. No complete upstream corpus redistributed.",
+      "usage": "AI-specific technique mapping. Current export resolved beyond the legacy compatibility file."
+    },
+    {
+      "id": "nist",
+      "title": "NIST SP 800-53 Rev. 5 OSCAL catalog",
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "version": "5.2.0",
+      "snapshot_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/78650f02ad9321bb7b817846f8fbd4f2bcd620de/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+      "snapshot_sha256": "32ca62d191be4c5ddb66b6d2905eedc546dcf7a0dadf201e5e5060a9040750d6",
+      "digest_format": "canonical-json",
+      "license_note": "NIST public-domain material; retain source attribution and check applicable notices.",
+      "usage": "Control IDs and names; defensive recommendations are analyst-authored."
+    },
+    {
+      "id": "threagile",
+      "title": "Threagile Agile Threat Modeling Toolkit",
+      "url": "https://threagile.io/",
+      "version": "Public conceptual documentation reviewed 2026-12-05",
+      "snapshot_url": null,
+      "snapshot_sha256": null,
+      "digest_format": null,
+      "license_note": "No source code or native schema copied.",
+      "usage": "Asset, flow and trust-boundary representation concepts; not claimed to be a native executable Threagile model."
+    }
+  ]
+}

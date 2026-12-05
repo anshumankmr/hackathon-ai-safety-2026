@@ -1,0 +1,383 @@
+{
+  "$defs": {
+    "Asset": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary": {
+          "title": "Boundary",
+          "type": "string"
+        },
+        "classification": {
+          "enum": [
+            "public",
+            "internal",
+            "simulated_sensitive"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "technical",
+            "data"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "networks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Networks",
+          "type": "array"
+        },
+        "resource_limits": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Resource Limits",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "boundary",
+        "classification"
+      ],
+      "title": "Asset",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "origin": {
+          "enum": [
+            "repository_configuration",
+            "local_test",
+            "synthetic_assumption",
+            "unknown"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value",
+        "origin",
+        "evidence"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "Flow": {
+      "additionalProperties": false,
+      "properties": {
+        "authentication": {
+          "title": "Authentication",
+          "type": "string"
+        },
+        "data_asset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Asset"
+        },
+        "protocol": {
+          "title": "Protocol",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "protocol",
+        "authentication"
+      ],
+      "title": "Flow",
+      "type": "object"
+    },
+    "IdentityRole": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "human",
+            "service"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "permissions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Permissions",
+          "type": "array"
+        },
+        "plane": {
+          "enum": [
+            "application",
+            "identity_management"
+          ],
+          "title": "Plane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "plane",
+        "kind",
+        "permissions"
+      ],
+      "title": "IdentityRole",
+      "type": "object"
+    },
+    "StorageBucket": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "publicly_bound": {
+          "title": "Publicly Bound",
+          "type": "boolean"
+        },
+        "read_identities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Read Identities",
+          "type": "array"
+        },
+        "versioning_enabled": {
+          "title": "Versioning Enabled",
+          "type": "boolean"
+        },
+        "write_identities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Write Identities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "versioning_enabled",
+        "publicly_bound",
+        "read_identities",
+        "write_identities"
+      ],
+      "title": "StorageBucket",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assets": {
+      "items": {
+        "$ref": "#/$defs/Asset"
+      },
+      "minItems": 1,
+      "title": "Assets",
+      "type": "array"
+    },
+    "boundaries": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Boundaries",
+      "type": "array"
+    },
+    "buckets": {
+      "items": {
+        "$ref": "#/$defs/StorageBucket"
+      },
+      "title": "Buckets",
+      "type": "array"
+    },
+    "changes": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Changes",
+      "type": "object"
+    },
+    "changes_from": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Changes From"
+    },
+    "facts": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Fact"
+      },
+      "title": "Facts",
+      "type": "object"
+    },
+    "family_id": {
+      "title": "Family Id",
+      "type": "string"
+    },
+    "flows": {
+      "items": {
+        "$ref": "#/$defs/Flow"
+      },
+      "title": "Flows",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "identities": {
+      "items": {
+        "$ref": "#/$defs/IdentityRole"
+      },
+      "title": "Identities",
+      "type": "array"
+    },
+    "kind": {
+      "enum": [
+        "configured_reference",
+        "synthetic_scenario"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "purpose": {
+      "enum": [
+        "disposable_local_lab",
+        "research_cloud",
+        "campus",
+        "enclave_concept"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_note": {
+      "title": "Scope Note",
+      "type": "string"
+    },
+    "source_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Source Refs",
+      "type": "array"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "dev",
+        "test"
+      ],
+      "title": "Split",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "family_id",
+    "split",
+    "kind",
+    "purpose",
+    "source_refs",
+    "boundaries",
+    "assets",
+    "flows",
+    "facts",
+    "identities",
+    "buckets",
+    "scope_note"
+  ],
+  "title": "Facility",
+  "type": "object"
+}

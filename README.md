@@ -17,7 +17,7 @@ make reset       # stop and DELETE this project's disposable data volumes
 
 The expiry test deliberately waits about two minutes. Tests write synthetic artifacts/jobs to persistent volumes; `make reset && make up` starts a fresh experiment. First startup imports the realm, creates DB roles and storage policies, then generates and registers the initial model. The gateway starts after inference readiness. Credentials imported into persistent volumes do not rotate when `.env` changes: reset the environment after changing initialization configuration. Do not run simultaneous stacks on this fixed port/project name.
 
-The [FakeWS console](http://localhost:8081/) provides a cloud-style dashboard for users, roles, service clients, sessions, token issuance, signing keys and audit events. The native identity console remains available under Advanced identity settings. Sign in as `identity-admin` / `synthetic-identity-admin-2026`. Existing installations need the non-destructive `make admin-setup` migration after rebuilding changed images. See [admin operations and RSA-3072 security](docs/ADMIN.md).
+The [FakeWS console](http://localhost:8081/) provides a cloud-style dashboard for users, roles, service clients, sessions, token issuance, signing keys and audit events. The native identity console remains available under Advanced identity settings. Sign in as `identity-admin` / `synthetic-identity-admin-2026`. Existing installations need the non-destructive `make admin-setup` migration after rebuilding changed images. See [admin operations and RSA-4096 security](docs/ADMIN.md).
 
 Open `http://localhost:8080/api/docs`, `/inference/docs` and `/audit/docs`. See [API examples](docs/API.md) for token grants and inference. The workload gateway publishes `127.0.0.1:8080`; the identity admin gateway publishes `127.0.0.1:8081`. Storage/database/metrics interfaces remain internal.
 
@@ -52,3 +52,13 @@ Install development dependencies with `python -m pip install -e '.[dev,pdf]'`. R
 ## Security reference ingestion
 
 Source-specific local importers, formats, source mapping rules, and provenance outputs are described in [knowledge_base/README.md](knowledge_base/README.md). Run the ingestion CLI with `python -m src.knowledge_base.cli --source all`; see the current [ingestion report](reports/knowledge-base-ingestion-report.json). PDF support is optional: install `python -m pip install -e .[pdf]` to enable the RAND PDF importer.
+
+## Measured threat-modelling pipeline
+
+Run `make experiment` against the running stack to execute security scenarios,
+capture actual evidence, verify its integrity, retrieve imported security references,
+apply explicit analyst-authored assessment rules, and produce a report with separate
+evaluation inputs and private reference outcomes. No invented seed records are used.
+See [pipeline commands and interpretation](simulations/PIPELINE.md) and
+[simulation evidence](simulations/README.md). External predictions can be evaluated
+with `python -m src.evaluation.cli`; without predictions, no accuracy is claimed.

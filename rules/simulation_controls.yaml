@@ -1,0 +1,174 @@
+version: 1.0.0
+review_status: analyst_authored_requires_review
+rules:
+- scenario_function: test_authorized_inference_and_metadata
+  title: Unauthorized workload and administrative access
+  source_id: nist_sp800_53
+  reference_id: ac-3
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Enforce least privilege at each API, identity-management and database
+    boundary.
+  passed_label: control_observed
+- scenario_function: test_inference_denied_roles
+  title: Unauthorized workload and administrative access
+  source_id: nist_sp800_53
+  reference_id: ac-3
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Enforce least privilege at each API, identity-management and database
+    boundary.
+  passed_label: control_observed
+- scenario_function: test_job_submission_denied_roles
+  title: Unauthorized workload and administrative access
+  source_id: nist_sp800_53
+  reference_id: ac-3
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Enforce least privilege at each API, identity-management and database
+    boundary.
+  passed_label: control_observed
+- scenario_function: test_admin_maintenance_and_audit
+  title: Unauthorized workload and administrative access
+  source_id: nist_sp800_53
+  reference_id: ac-3
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Enforce least privilege at each API, identity-management and database
+    boundary.
+  passed_label: control_observed
+- scenario_function: test_workload_identities_cannot_manage_users
+  title: Unauthorized workload and administrative access
+  source_id: nist_sp800_53
+  reference_id: ac-3
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Enforce least privilege at each API, identity-management and database
+    boundary.
+  passed_label: control_observed
+- scenario_function: test_database_read_only_identity
+  title: Unauthorized workload and administrative access
+  source_id: nist_sp800_53
+  reference_id: ac-3
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Enforce least privilege at each API, identity-management and database
+    boundary.
+  passed_label: control_observed
+- scenario_function: test_invalid_and_missing_tokens
+  title: Forged or expired authentication credentials
+  source_id: nist_sp800_53
+  reference_id: ia-5
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Validate signatures, issuer, audience, algorithm, expiry and key
+    strength; rotate credentials.
+  passed_label: control_observed
+- scenario_function: test_real_signed_token_expiry
+  title: Forged or expired authentication credentials
+  source_id: nist_sp800_53
+  reference_id: ia-5
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Validate signatures, issuer, audience, algorithm, expiry and key
+    strength; rotate credentials.
+  passed_label: control_observed
+- scenario_function: test_forged_admin_tokens_rejected
+  title: Forged or expired authentication credentials
+  source_id: nist_sp800_53
+  reference_id: ia-5
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Validate signatures, issuer, audience, algorithm, expiry and key
+    strength; rotate credentials.
+  passed_label: control_observed
+- scenario_function: test_rsa_signing_strength
+  title: Forged or expired authentication credentials
+  source_id: nist_sp800_53
+  reference_id: ia-5
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Validate signatures, issuer, audience, algorithm, expiry and key
+    strength; rotate credentials.
+  passed_label: control_observed
+- scenario_function: test_storage_boundaries_and_integrity
+  title: Model artifact tampering and unauthorized registration
+  source_id: nist_sp800_53
+  reference_id: si-7
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Pin approved artifact versions and verify integrity before loading;
+    restrict writes and registration.
+  passed_label: control_observed
+- scenario_function: test_training_and_registration
+  title: Model artifact tampering and unauthorized registration
+  source_id: nist_sp800_53
+  reference_id: si-7
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Pin approved artifact versions and verify integrity before loading;
+    restrict writes and registration.
+  passed_label: control_observed
+- scenario_function: test_audit_correlation_and_sanitization
+  title: Missing or sensitive security telemetry
+  source_id: nist_sp800_53
+  reference_id: au-3
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Record correlated security outcomes without credentials and verify
+    delivery separately.
+  passed_label: control_observed
+- scenario_function: test_internal_routes_and_monitoring
+  title: Exposure of internal management and monitoring interfaces
+  source_id: nist_sp800_53
+  reference_id: sc-7
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Keep internal interfaces private and enforce separate monitoring
+    and management credentials.
+  passed_label: control_observed
+- scenario_function: test_admin_ui_and_anonymous_denial
+  title: Exposure of internal management and monitoring interfaces
+  source_id: nist_sp800_53
+  reference_id: sc-7
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Keep internal interfaces private and enforce separate monitoring
+    and management credentials.
+  passed_label: control_observed
+- scenario_function: test_prometheus_scrapes_workloads
+  title: Loss of workload monitoring visibility
+  source_id: nist_sp800_53
+  reference_id: si-4
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Monitor scrape health and add independently tested alerts; scrape
+    success alone is not detection.
+  passed_label: control_observed
+- scenario_function: test_user_role_and_session_lifecycle
+  title: Delayed revocation of issued access tokens
+  source_id: nist_sp800_53
+  reference_id: ac-2
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Use short token lifetimes; assess introspection or revocation enforcement
+    when immediate revocation is required.
+  passed_label: known_limitation
+- scenario_function: test_client_secret_rotation_and_identity_scope
+  title: Continued use of rotated service credentials
+  source_id: nist_sp800_53
+  reference_id: ia-5
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Invalidate old secrets on rotation and deny workload privileges
+    to unassigned service identities.
+  passed_label: control_observed
+- scenario_function: test_fakews_static_console_and_pkce_configuration
+  title: Misconfigured browser authentication flow
+  source_id: nist_sp800_53
+  reference_id: ia-2
+  rationale: Analyst mapping of this executable scenario to a relevant control topic;
+    not a complete control assessment.
+  recommendation: Require exact redirects and S256 PKCE; validate the browser authorization
+    flow separately.
+  passed_label: control_observed

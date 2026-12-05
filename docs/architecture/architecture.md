@@ -2,11 +2,22 @@
 
 ## Goal and scope
 
-This repository is the research and data foundation for **Adversary-Informed AI Data Centre Threat Modelling**. It supports synthetic facility descriptions, source-grounded threat records, control verification, adversary context, retrieval, evidence checks, and reproducible evaluation. This commit is only the scaffold: there is no model training, inference pipeline, generated dataset, invented taxonomy, or external framework crosswalk.
+This repository is the research and data foundation for **Adversary-Informed AI Data Centre Threat Modelling**. It combines the research scaffold, imported source records, a running local security testbed, and an evidence-first deterministic threat-modelling and evaluation baseline. The research pipeline does not train a threat detector or claim independent model performance without supplied predictions. Source-native references and analyst-authored scenario mappings are kept distinct.
 
 The supplied project references are in `docs/references/` (plural). They frame the work around public sources such as SL5, RAND, MITRE ATT&CK, MITRE ATLAS and NIST SP 800-53, with synthetic facilities and evidence-backed labels. They also establish the split: Person A owns intelligence, datasets, taxonomy, model/retrieval/reasoning/evidence/evaluation; Person B owns testbed, simulation, telemetry, event processing, APIs and dashboard. The pre-existing `facility.yaml` is intentionally preserved as an empty file for its owner to define.
 
 ## Data flow
+
+The merged scaffold now also has an executable evidence-first baseline. Run
+`make experiment` to collect actual Docker scenario results, verify captured
+evidence, retrieve imported source records, apply explicit analyst control rules,
+and export separate assessment/evaluation artifacts. `src/experiments/run.py`
+orchestrates execution; `src/experiments/pipeline.py`, `src/retrieval/local.py`,
+`src/verifier/evidence.py` and `src/evaluation/` implement the baseline. See
+`simulations/PIPELINE.md` for commands, label meanings and research limitations.
+This path uses measured lab evidence rather than the earlier hypothetical seed
+facilities. Training and independent model evaluation remain distinct: the pipeline
+does not claim a model accuracy score without separately supplied predictions.
 
 ```text
 public source material -> knowledge_base -> source-backed taxonomy + rules
