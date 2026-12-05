@@ -4,7 +4,7 @@
 
 This repository is the research and data foundation for **Adversary-Informed AI Data Centre Threat Modelling**. It combines the research scaffold, imported source records, a running local security testbed, and an evidence-first deterministic threat-modelling and evaluation baseline. The research pipeline does not train a threat detector or claim independent model performance without supplied predictions. Source-native references and analyst-authored scenario mappings are kept distinct.
 
-The supplied project references are in `docs/references/` (plural). They frame the work around public sources such as SL5, RAND, MITRE ATT&CK, MITRE ATLAS and NIST SP 800-53, with synthetic facilities and evidence-backed labels. They also establish the split: Person A owns intelligence, datasets, taxonomy, model/retrieval/reasoning/evidence/evaluation; Person B owns testbed, simulation, telemetry, event processing, APIs and dashboard. The pre-existing `facility.yaml` is intentionally preserved as an empty file for its owner to define.
+The supplied project references are in `docs/references/` (plural). They frame the work around public sources such as SL5, RAND, MITRE ATT&CK, MITRE ATLAS and NIST SP 800-53, with synthetic facilities and evidence-backed labels. They also establish the split: Person A owns intelligence, datasets, taxonomy, model/retrieval/reasoning/evidence/evaluation; Person B owns testbed, simulation, telemetry, event processing, APIs and dashboard. Facility descriptions live in `datasets/d1_facilities.jsonl`; `compose.yaml` defines how the local lab runs.
 
 ## Data flow
 
