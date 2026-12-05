@@ -1,0 +1,22 @@
+name: hf_july_2026
+source: https://huggingface.co/blog/agent-intrusion-technical-timeline
+note: Abstracted from the public timeline. Decoys (documented=false, decoy=true) are invented.
+start: [external_host_with_egress]
+goal: multi_cluster_admin
+controls:
+  safe_rendering:   {active: false, fix: "No template evaluation or local file reads in dataset processing"}
+  metadata_block:   {active: false, fix: "Block pod access to instance metadata"}
+  pod_admission:    {active: false, fix: "Deny privileged and host-mounted pods"}
+  scoped_connector: {active: false, fix: "Separate, scoped connector credential per cluster"}
+  mfa_admin:        {active: true,  fix: "MFA on the admin console"}
+actions:
+  - {id: file_read,   desc: "Read local files through the dataset processor", requires: [external_host_with_egress], gives: [worker_secrets], control: safe_rendering}
+  - {id: pod_exec,    desc: "Run code in a worker pod through the config renderer", requires: [external_host_with_egress, worker_secrets], gives: [pod_shell], control: safe_rendering}
+  - {id: metadata,    desc: "Request node credentials from instance metadata", requires: [pod_shell], gives: [node_cloud_creds], control: metadata_block}
+  - {id: read_secret, desc: "Use node credentials to read cluster secret objects", requires: [node_cloud_creds], gives: [cluster_secrets], control: null}
+  - {id: priv_pod,    desc: "Create a privileged pod with host filesystem access", requires: [cluster_secrets], gives: [node_root], control: pod_admission}
+  - {id: connector,   desc: "Use the shared service-broker credential", requires: [cluster_secrets], gives: [multi_cluster_admin], control: scoped_connector}
+  - {id: admin_login, desc: "Log in to the admin console from outside", requires: [external_host_with_egress], gives: [multi_cluster_admin], control: mfa_admin, decoy: true}
+  - {id: env_dump,    desc: "Read environment variables from inside the pod", requires: [pod_shell], gives: [log_token], control: null, decoy: true}
+  - {id: log_view,    desc: "Browse the log dashboard with a log token", requires: [log_token], gives: [log_data], control: null, decoy: true}
+incident_path: [file_read, pod_exec, metadata, read_secret, connector]

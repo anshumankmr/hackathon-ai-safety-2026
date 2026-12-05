@@ -1,0 +1,18 @@
+name: near_ai_nov_2026
+source: https://labs.cloudsecurityalliance.org/research/csa-research-note-confidential-ai-inference-tee-limits-20261/
+note: The lateral movement path was not disclosed. Steps marked inferred are assumptions. Decoys are invented.
+start: [network_access_to_inference_server]
+goal: legacy_system_data
+controls:
+  engine_not_exposed: {active: false, fix: "Keep inference engine interfaces off untrusted networks"}
+  segmentation:       {active: false, fix: "Block inference nodes from unrelated internal systems"}
+  least_privilege:    {active: false, fix: "Give each node only the credentials it needs"}
+  tee_isolation:      {active: true,  fix: "Confidential VM isolation of other tenants"}
+actions:
+  - {id: engine_rce,    desc: "Run code through the exposed inference engine", requires: [network_access_to_inference_server], gives: [server_shell], control: engine_not_exposed}
+  - {id: find_creds,    desc: "Collect credentials available to the workload", requires: [server_shell], gives: [internal_creds], control: least_privilege, inferred: true}
+  - {id: reach_legacy,  desc: "Connect to an internal legacy system", requires: [server_shell, internal_creds], gives: [legacy_system_access], control: segmentation, inferred: true}
+  - {id: read_legacy,   desc: "Read records on the legacy system", requires: [legacy_system_access], gives: [legacy_system_data], control: null}
+  - {id: cross_tee,     desc: "Read another tenant's confidential VM", requires: [server_shell], gives: [legacy_system_data], control: tee_isolation, decoy: true}
+  - {id: watch_traffic, desc: "Observe requests handled on this server", requires: [server_shell], gives: [request_data], control: null, decoy: true}
+incident_path: [engine_rce, find_creds, reach_legacy, read_legacy]
