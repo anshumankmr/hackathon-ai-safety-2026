@@ -1,0 +1,13 @@
+experiment_type: few_shot
+model_config: configs/model.yaml
+system_prompt: configs/prompts/system_prompt_v2.txt
+facility_dataset: datasets/d1_facilities.jsonl
+threat_dataset: datasets/d2_threats.jsonl
+ground_truth_dataset: datasets/d3_ground_truth.jsonl
+facility_split: test
+seed: 42
+result_dir: results/baseline/few_shot
+generation_from_model_config: true
+number_of_examples: 3
+example_split: train
+example_selector_seed: 42
