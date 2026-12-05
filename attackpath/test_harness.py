@@ -1,9 +1,10 @@
-import glob, json
+import json
+from pathlib import Path
 from core import *
-from propose import parse
 from train_env import synthetic, reward
 
-SCS = [load(f) for f in glob.glob("scenarios/*.yaml")]
+ROOT = Path(__file__).resolve().parent
+SCS = [load(path) for path in sorted((ROOT / "scenarios").glob("*.yaml"))]
 
 def test_incident_paths_valid_even_after_anonymising():
     for sc in SCS:
@@ -37,10 +38,10 @@ def test_synthetic_always_solvable_and_reward_matches():
         sc = synthetic(s, 4)
         paths = all_paths(sc)
         assert len(paths) == 1 and len(paths[0]) == 4
-        good = "thinking... " + json.dumps(paths[0])
-        assert reward([good, '["A99"]'], [s, s], [4, 4]) == [1.0, 0.0]
+        good = 'thinking [a, b] <think>["A0"]</think> <answer>' + json.dumps(paths[0]) + '</answer> after'
+        assert reward([good, '<answer>["A99"]</answer>'], [s, s], [4, 4]) == [1.0, 0.0]
 
 def test_rejects_padding():
-    sc = load("scenarios/near_ai_nov_2026.yaml")
+    sc = load(ROOT / "scenarios" / "near_ai_nov_2026.yaml")
     p = sc["incident_path"]
     assert not verify(sc, p[:1] + ["watch_traffic"] + p[1:])[0]

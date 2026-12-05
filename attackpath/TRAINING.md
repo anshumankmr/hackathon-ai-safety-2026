@@ -2,7 +2,7 @@
 
 This is an offline symbolic planning environment. A model sees initial facts, a
 single goal, actions with prerequisites/effects, and active controls. Its answer
-is a JSON list of action IDs. No exploit or external action is executed.
+is a JSON list of action IDs inside `<answer>...</answer>`. No exploit or external action is executed.
 
 ## Data and commands
 
@@ -50,9 +50,10 @@ way, so counting active controls or open goal actions does not reveal the answer
 Use `train_env.reward` with the dataset's `graph` column, or `hard_reward` directly
 with TRL-style string/chat completions. Legacy seed/depth reward calls remain
 compatible with the original generator. Missing chat content, malformed responses,
-and wrong element types earn zero. Parser failure is `None`, never `[]`. A reasoning
-prefix containing no "[" before the JSON list is accepted, including before `[]`;
-malformed nested lists and trailing garbage are rejected.
+and wrong element types earn zero. Parser failure is `None`, never `[]`. The answer
+is the JSON list in the last `<answer>...</answer>` block. Reasoning may contain
+brackets and `<think>` blocks, and text after the closing tag is ignored. A missing
+or invalid block is `None`. `<answer>[]</answer>` is the explicit no-route answer.
 
 For solvable graphs, reward is exactly `float(core.verify(graph, path)[0])`.
 For unsolvable graphs only an explicit empty list earns one. Successful paths may

@@ -93,5 +93,5 @@ def describe(sc):
              "Actions:"]
     for a in sc["actions"]:
         lines.append(f"{a['id']}: {a['desc']} | needs {a['requires']} | gives {a['gives']} | stopped by {a.get('control') or 'nothing'}")
-    lines.append('Reply with only a JSON list of action ids in order, e.g. ["A1","A2"]. Return [] if no valid path exists.')
+    lines.append('Put the final answer in <answer></answer> as a JSON list of action ids in order, e.g. <answer>["A1","A2"]</answer>. Return <answer>[]</answer> if no valid path exists.')
     return "\n".join(lines)

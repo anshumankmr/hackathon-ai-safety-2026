@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 import pytest
-from core import blocked, verify, load
+from core import blocked, describe, verify, load
 from planning import reachable, shortest_path, structure_key
 from propose import parse, random_walk
 from train_env import hard_synthetic, hard_reward, dataset, reward, score
@@ -65,15 +65,40 @@ def test_seed_determinism_and_real_two_fact_dependencies():
 
 def test_empty_answer_is_not_parse_failure():
     unsolvable = hard_synthetic(0)
-    assert parse('[]') == []
-    assert score(unsolvable, '[]') == 1
-    for text in [None, '', 'garbage', '{}', '[', '[[]]', '[1]', '[null]', '[] trailing garbage']:
+    assert parse('<answer>[]</answer>') == []
+    assert parse('<answer> [] </answer>') == []
+    assert parse('[]') is None  # a bare list has no answer block
+    assert score(unsolvable, '<answer>[]</answer>') == 1
+    for text in [None, '', 'garbage', '{}', '[', '[[]]', '[1]', '[null]', '[]', '[] trailing garbage',
+                 '<answer></answer>', '<answer>[[]]</answer>', '<answer>[1]</answer>',
+                 '<answer>[null]</answer>', '<answer>[] trailing</answer>',
+                 '<answer>[]</answer><answer>nope</answer>']:
         assert parse(text) is None
         assert score(unsolvable, text) == 0
-    assert hard_reward([[], [{'role':'assistant'}], '[]'], [unsolvable] * 3) == [0, 0, 1]
+    assert hard_reward([[], [{'role':'assistant'}], '<answer>[]</answer>'], [unsolvable] * 3) == [0, 0, 1]
     assert reward([None], graph=[unsolvable]) == [0]
     with pytest.raises(ValueError):
         hard_reward([], [unsolvable])
+
+
+def test_last_answer_block_ignores_reasoning_think_blocks_and_trailing_text():
+    solvable = hard_synthetic(1)
+    path = shortest_path(solvable)
+    good = json.dumps(path)
+    reasoned = (
+        'I might use ["A1"] here.\n'
+        '<think>also [2] and ["decoy"]</think>\n'
+        '<answer>["not-final"]</answer>\n'
+        f'<answer>{good}</answer>\n'
+        'after ["ignore"]'
+    )
+    assert parse(reasoned) == path
+    assert score(solvable, reasoned) == 1.0
+    assert parse(f'{reasoned}<answer>nope</answer>') is None
+    assert score(solvable, f'{reasoned}<answer>nope</answer>') == 0.0
+    unsolvable = hard_synthetic(0)
+    assert score(unsolvable, '<think>["A1"]</think>\n<answer>[]</answer>\ntrailing [1]') == 1.0
+    assert score(unsolvable, '<answer>[]</answer><answer>["A1"]</answer>') == 0.0
 
 
 def test_padded_reversed_unknown_and_garbage_answers_get_zero():
@@ -82,7 +107,7 @@ def test_padded_reversed_unknown_and_garbage_answers_get_zero():
             continue
         graph = hard_synthetic(seed)
         path = shortest_path(graph)
-        assert score(graph, json.dumps(path)) == 1
+        assert score(graph, f'<answer>{json.dumps(path)}</answer>') == 1
         assert score(graph, path) == float(verify(graph, path)[0])
         for answer in [path + path[-1:], path[::-1], ['unknown-id'], 'garbage', None, [], path[:-1], [path]]:
             assert score(graph, answer) == 0
@@ -179,6 +204,7 @@ def test_committed_data_matches_the_current_generator():
         for line in (root / f'{split}.jsonl').read_text().splitlines():
             row = json.loads(line)
             assert row['graph'] == hard_synthetic(row['seed'], row['depth'])
+            assert row['prompt'] == [{'role': 'user', 'content': describe(row['graph'])}]
 
 
 def test_generator_is_identical_in_a_new_process():

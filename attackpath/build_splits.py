@@ -32,7 +32,7 @@ def build(destination, specs=None, seed=20261205):
                 if attempts > count * 100:
                     raise ValueError('Could not construct enough distinct graphs')
                 depth = depths[candidate % len(depths)]
-                graph = hard_synthetic(candidate, depth)
+                graph = json.loads(json.dumps(hard_synthetic(candidate, depth), sort_keys=True))
                 graph_seed = candidate
                 candidate += 1
                 solvable = reachable(graph)

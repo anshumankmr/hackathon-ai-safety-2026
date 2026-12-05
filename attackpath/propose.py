@@ -5,21 +5,25 @@ if __package__:
 else:
     from core import describe, blocked, needed
 
-def parse(text):
-    """JSON list running from the first "[" to the end of the reply.
+# The last complete block wins, so an earlier draft or a <think> section cannot
+# override the submitted answer, and a missing close-tag cannot be guessed.
+_ANSWER = re.compile(r'<answer>(.*?)</answer>', re.DOTALL)
 
-    Reasoning text before the answer is allowed as long as it contains no "[".
-    Anything else is unreadable and returns None, never [].
+
+def parse(text):
+    """JSON list of action ids from the last <answer>...</answer> block.
+
+    Reasoning may contain brackets and <think> blocks. Text after the closing
+    tag is ignored. [] inside the block is a real answer; a missing or invalid
+    block returns None, never [].
     """
     if not isinstance(text, str):
         return None
-    # Keep reasoning-prefix compatibility, but never salvage nested/malformed
-    # arrays or ignore garbage after an answer.
-    start = text.find('[')
-    if start < 0:
+    blocks = _ANSWER.findall(text)
+    if not blocks:
         return None
     try:
-        value = json.loads(text[start:])
+        value = json.loads(blocks[-1].strip())
     except (ValueError, RecursionError):  # deeply nested junk must not crash training
         return None
     return value if isinstance(value, list) and all(isinstance(x, str) for x in value) else None

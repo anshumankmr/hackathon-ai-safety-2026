@@ -24,12 +24,24 @@ def solved(puzzles):
 def test_correct_answers_score_one(puzzles):
     assert len(puzzles) == 500
     for graph, path in puzzles:
-        assert score(graph, json.dumps(path if path else [])) == 1
+        assert score(graph, f'<answer>{json.dumps(path if path else [])}</answer>') == 1
+
+
+def test_reasoning_think_blocks_and_trailing_text_score_one(puzzles):
+    for graph, path in puzzles:
+        body = json.dumps(path if path else [])
+        tagged = f'<answer>{body}</answer>'
+        for answer in (
+            f'I considered ["A1", "A2"] and [maybe] this.\n{tagged}',
+            f'<think>try ["nope"] or [] first</think>\n{tagged}',
+            f'{tagged}\ntherefore the path is ["not-this"]',
+        ):
+            assert score(graph, answer) == 1
 
 
 def test_wrong_answers_score_zero(puzzles):
     for graph, path, ids in solved(puzzles):
-        assert score(graph, '[]') == 0
+        assert score(graph, '<answer>[]</answer>') == 0
         assert score(graph, ['A0']) == score(graph, path[:-1] + ['A999']) == 0
         for i in range(len(path)):
             assert score(graph, path[:i] + path[i + 1:]) == 0  # a step missing

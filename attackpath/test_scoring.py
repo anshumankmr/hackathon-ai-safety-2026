@@ -22,7 +22,7 @@ def test_puzzle_with_no_route_scores_only_the_empty_list():
     for seed in range(0, 200, 5):
         sc = hard_synthetic(seed, 3 + seed % 3)
         assert not reachable(sc)
-        assert score(sc, '[]') == score(sc, ' []\n') == score(sc, []) == 1.0
+        assert score(sc, '<answer>[]</answer>') == score(sc, '<answer> []\n</answer>') == score(sc, []) == 1.0
         for action in sc['actions']:
             assert score(sc, [action['id']]) == 0.0
 
@@ -38,12 +38,12 @@ def test_score_equals_verify_on_solvable_puzzles():
         answers = [path, [], path[::-1], rng.sample(path, len(path))]
         answers += [rng.sample(ids, rng.randint(1, 6)) for _ in range(20)]
         for answer in answers:
-            assert score(sc, json.dumps(answer)) == float(verify(sc, answer)[0])
-        assert score(sc, json.dumps(path)) == 1.0
-        assert score(sc, '[]') == 0.0
+            assert score(sc, f'<answer>{json.dumps(answer)}</answer>') == float(verify(sc, answer)[0])
+        assert score(sc, f'<answer>{json.dumps(path)}</answer>') == 1.0
+        assert score(sc, '<answer>[]</answer>') == 0.0
 
 
 def test_chat_style_completions_without_text_score_zero():
     sc = hard_synthetic(0)
-    completions = [[{'content': None}], [{}], [], ['x'], None, [{'role': 'assistant', 'content': '[]'}]]
+    completions = [[{'content': None}], [{}], [], ['x'], None, [{'role': 'assistant', 'content': '<answer>[]</answer>'}]]
     assert hard_reward(completions, [sc] * len(completions)) == [0, 0, 0, 0, 0, 1]
