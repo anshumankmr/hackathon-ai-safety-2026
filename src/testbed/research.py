@@ -236,8 +236,13 @@ def export_evaluation(directory: Path, destination: Path, split='test'):
     destination.mkdir(parents=True, exist_ok=True)
     private = destination / 'private'
     private.mkdir(exist_ok=True, mode=448)
-    knowledge = {key: [x.model_dump() for x in datasets[key]] for key in ['d2_threats', 'd4_adversary_intelligence']}
-    inputs = [{'facility': f.model_dump(), 'knowledge': knowledge} for f in datasets['d1_facilities'] if f.split == split]
+    hidden_threat = {'preconditions', 'unsafe_when', 'accepted_in_local_lab', 'reference_out_of_scope'}
+    knowledge = {
+        'd2_threats': [x.model_dump(exclude=hidden_threat) for x in datasets['d2_threats']],
+        'd4_adversary_intelligence': [x.model_dump() for x in datasets['d4_adversary_intelligence']],
+    }
+    inputs = [{'facility': f.model_dump(exclude={'changes', 'changes_from'}), 'knowledge': knowledge}
+              for f in datasets['d1_facilities'] if f.split == split]
     public = destination / 'evaluation_inputs.jsonl'
     public.write_text(''.join((json.dumps(x, sort_keys=True) + '\n' for x in inputs)))
     answer = private / 'ground_truth.jsonl'

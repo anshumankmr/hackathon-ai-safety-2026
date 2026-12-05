@@ -24,7 +24,7 @@
     "src/testbed/app.py": "2b915fc8caf5d9295b4b4ac60da2428371981ed224f885129d025d0830f28673",
     "src/testbed/auth.py": "5e3b00a9c5504ef4e8c540f8f9703aa92f72702237d5eafc821ca031711c32f4",
     "src/testbed/model.py": "8705d20dcc00dd3ddc54b1a1f018220fcaf20468838fb0898357f7f0d3cb4b4f",
-    "src/testbed/research.py": "b33c592c5b55b31cfb8fd2eb230b6aba2cb0c08f2594e7a3f44fd438640d41d6",
+    "src/testbed/research.py": "026e88e3394e2514108d7b2b40642fc31a529f0237bae8c2e433409ba8cd8727",
     "src/testbed/worker.py": "043fea751b5f2caf0fa7a3c273d8fe2c88b39ebece966d344e1b734ec71bc72e"
   },
   "schema_sha256": {

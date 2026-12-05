@@ -1,10 +1,12 @@
 import json
 from pathlib import Path
 import shutil
+from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
-from testbed.research import (Fact, Prediction, decide, export_evaluation, read_jsonl,
-                              score_predictions, sha, validate_bundle)
+from testbed.research import (Facility, Fact, Label, Prediction, Threat, decide,
+                              export_evaluation, read_jsonl, score_predictions, sha,
+                              validate_bundle)
 
 DIRECTORY=Path(__file__).resolve().parents[2]/'datasets'
 
@@ -60,6 +62,41 @@ def test_scorer_counts_missing_predictions_and_rejects_duplicates():
         score_predictions(expected,predictions+[predictions[0]])
     with pytest.raises(ValidationError):
         Prediction(id=expected[0].id,label='definitely_secure')
+
+
+def test_prompt_export_removes_oracle_rules_and_scenario_changes(tmp_path):
+    export_evaluation(DIRECTORY, tmp_path)
+    for line in (tmp_path / 'evaluation_inputs.jsonl').read_text().splitlines():
+        row = json.loads(line)
+        assert not {'changes', 'changes_from'} & row['facility'].keys()
+        for threat in row['knowledge']['d2_threats']:
+            assert not {'preconditions', 'unsafe_when', 'accepted_in_local_lab',
+                        'reference_out_of_scope'} & threat.keys()
+    original = validate_bundle(DIRECTORY)
+    assert original['d2_threats'][0].unsafe_when is not None
+    assert (tmp_path / 'private/ground_truth.jsonl').read_text()
+
+
+def test_decide_cannot_run_on_exported_inputs(tmp_path):
+    export_evaluation(DIRECTORY, tmp_path)
+    rows = [json.loads(x) for x in (tmp_path / 'evaluation_inputs.jsonl').read_text().splitlines()]
+    assert rows
+    for row in rows:
+        facility = Facility.model_validate(row['facility'])  # still a usable facility description
+        for exported in row['knowledge']['d2_threats']:
+            # The exported threat cannot be rebuilt into a Threat: its rule fields are gone.
+            with pytest.raises(ValidationError) as error:
+                Threat.model_validate(exported)
+            missing = {e['loc'][0] for e in error.value.errors() if e['type'] == 'missing'}
+            assert {'preconditions', 'unsafe_when'} <= missing
+            # Running the oracle directly on the exported data fails instead of producing a label.
+            with pytest.raises(AttributeError):
+                decide(facility, SimpleNamespace(**exported))
+            # The rule fields cannot be smuggled back in through defaults either.
+            assert not hasattr(SimpleNamespace(**exported), 'reference_out_of_scope')
+    # Sanity check: the same oracle still works on the private, unexported records.
+    data = validate_bundle(DIRECTORY)
+    assert decide(data['d1_facilities'][0], data['d2_threats'][0]) in Label.__args__
 
 
 def test_facility_family_split_isolation_and_unknown_reference(tmp_path):
