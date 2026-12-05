@@ -38,3 +38,17 @@ Use only this isolated synthetic environment. It uses development HTTP, publicly
 
 
 The [D1–D4 research seed datasets](datasets/README.md) contain 12 facility cases, 13 threats, 156 authored expected assessments and four public adversary capability profiles, linked to SL5, RAND, MITRE ATT&CK/ATLAS, NIST and Threagile. Run `make datasets-check` to validate them or `make datasets-export` to separate evaluation inputs from held-out answers. These are reviewable seed data, not expert-adjudicated ground truth or a claim of SL5 compliance.
+
+## AI-DC Sentinel architecture scaffold
+
+This repository is the research foundation for **Adversary-Informed AI Data Centre Threat Modelling**. The architecture, module responsibilities, ownership boundaries, safety limits and dataset versioning rules are documented in [docs/architecture/architecture.md](docs/architecture/architecture.md).
+
+The scaffold provides typed Pydantic records, YAML and JSONL readers, validated configuration, deterministic seed setup, JSON structured logging, and pytest configuration. `src/data/` contains shared primitives; `src/taxonomy/`, `src/generator/`, `src/verifier/`, `src/retrieval/`, `src/models/`, `src/evaluation/` and `src/experiments/` define future module boundaries. Training for the research scaffold is not implemented; the local testbed has its own synthetic model training worker.
+
+Taxonomy and applicability files start empty on purpose. Populate them only with source-backed entries and provenance; do not invent security-control IDs, threat IDs or framework mappings. Dataset release and provenance conventions are in the architecture document.
+
+Install development dependencies with `python -m pip install -e '.[dev,pdf]'`. Run offline unit and ingestion checks with `pytest`; Docker integration checks run separately with `make test`.
+
+## Security reference ingestion
+
+Source-specific local importers, formats, source mapping rules, and provenance outputs are described in [knowledge_base/README.md](knowledge_base/README.md). Run the ingestion CLI with `python -m src.knowledge_base.cli --source all`; see the current [ingestion report](reports/knowledge-base-ingestion-report.json). PDF support is optional: install `python -m pip install -e .[pdf]` to enable the RAND PDF importer.

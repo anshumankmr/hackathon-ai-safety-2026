@@ -5,16 +5,34 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mini-ai-testbed"
 version = "0.1.0"
+description = "Local AI security testbed and adversary-informed threat modelling scaffold"
 requires-python = ">=3.11,<3.14"
 dependencies = [
   "fastapi==0.115.11", "uvicorn==0.34.0", "pydantic==2.10.6",
   "PyJWT[crypto]==2.10.1", "httpx==0.28.1", "boto3==1.37.13",
   "psycopg[binary]==3.2.6", "numpy==2.2.3", "onnx==1.18.0",
-  "onnxruntime==1.21.0", "prometheus-client==0.21.1",
+  "onnxruntime==1.21.0", "prometheus-client==0.21.1", "PyYAML==6.0.2",
 ]
+
 [project.optional-dependencies]
-test = ["pytest==8.3.5", "PyYAML==6.0.2"]
+test = ["pytest==8.3.5"]
+dev = ["pytest==8.3.5"]
+pdf = ["pypdf>=4.0,<7", "cryptography>=41"]
+
+# Preserve the service's testbed imports and the scaffold's src.* imports.
+[tool.setuptools.package-dir]
+testbed = "src/testbed"
+
 [tool.setuptools.packages.find]
-where = ["src"]
+where = [".", "src"]
+include = ["src", "src.*", "testbed", "testbed.*"]
+exclude = ["src.testbed", "src.testbed.*"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests/unit"]
+testpaths = ["tests/unit", "tests/test_knowledge_base_ingestion.py"]
+python_files = ["test_*.py"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

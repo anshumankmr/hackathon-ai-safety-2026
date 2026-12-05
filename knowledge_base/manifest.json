@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-05T10:05:35.676669+00:00",
+  "mapping_policy": "Internal source keys map to public source names/URLs. External reference IDs are preserved verbatim; absent values remain null.",
+  "sources": [
+    {
+      "source_id": "sl5",
+      "source_name": "Security Level 5 Standard",
+      "source_url": "https://standard.sl5.org/",
+      "source_version": "0.1.4",
+      "retrieval_date": "2026-12-05",
+      "status": "imported",
+      "record_count": 91,
+      "unmapped_record_count": 31,
+      "missing_metadata": {
+        "source_version": 31,
+        "section_id": 53,
+        "reference_id": 31,
+        "title": 22,
+        "description": 53
+      },
+      "parsing_error_count": 0,
+      "imported_files": [
+        "sl5/raw/controls.html",
+        "sl5/raw/index.html",
+        "sl5/raw/NIST_SP-800-161r1-upd1_sr-13_catalog.json",
+        "sl5/raw/NIST_SP-800-53_rev5_catalog_pinned.json",
+        "sl5/raw/security-architecture.html",
+        "sl5/raw/sl5-profile.json",
+        "sl5/raw/threat-model.html"
+      ],
+      "source_file_hashes": [
+        {
+          "file": "sl5/raw/controls.html",
+          "sha256": "86434871997ecb1848866977332766c13cac6230cd6dc6c6c4a76b547a840465",
+          "bytes": 40535
+        },
+        {
+          "file": "sl5/raw/index.html",
+          "sha256": "eeba0cab9864dbbd5f44bc6c8c42fc2f4b5d18a4616a8cf6be7a4e80a274a990",
+          "bytes": 58912
+        },
+        {
+          "file": "sl5/raw/NIST_SP-800-161r1-upd1_sr-13_catalog.json",
+          "sha256": "6b9cfee274f32349a2fdb3d201f2295a78a5c6cfc17950c6c1480e9f36c5056f",
+          "bytes": 8296
+        },
+        {
+          "file": "sl5/raw/NIST_SP-800-53_rev5_catalog_pinned.json",
+          "sha256": "01f37cf90ea99d92242c936cbfbdebcc338eef1f71454e2acac36cc56e9bc062",
+          "bytes": 10442037
+        },
+        {
+          "file": "sl5/raw/security-architecture.html",
+          "sha256": "baa6f5c917d588c60dcbbe2c3917afa686220eb74977d835463bc1b7d9f1d88a",
+          "bytes": 66549
+        },
+        {
+          "file": "sl5/raw/sl5-profile.json",
+          "sha256": "493ddd85e40a7b17ec35d5d01cbee6f1b47fb03d0621ba3a13e2cffa143ffb3a",
+          "bytes": 88306
+        },
+        {
+          "file": "sl5/raw/threat-model.html",
+          "sha256": "ad0c5ad26f325e8037688a2ed02cec1392c052e2fe0f96cf77b4c2c6e8e9fe53",
+          "bytes": 31997
+        }
+      ],
+      "licence_or_usage": "SL5-authored prose/figures and OSCAL selections: CC BY 4.0; imported NIST material retains its own terms (see https://standard.sl5.org/license).",
+      "availability_note": null
+    },
+    {
+      "source_id": "rand_securing_ai_model_weights",
+      "source_name": "RAND: Securing AI Model Weights",
+      "source_url": "https://www.rand.org/pubs/research_reports/RRA2849-1.html",
+      "source_version": null,
+      "retrieval_date": "2026-12-05",
+      "status": "imported",
+      "record_count": 52,
+      "unmapped_record_count": 52,
+      "missing_metadata": {
+        "source_version": 52,
+        "reference_id": 52,
+        "description": 52
+      },
+      "parsing_error_count": 0,
+      "imported_files": [
+        "rand/raw/RAND_RRA2849-1.pdf"
+      ],
+      "source_file_hashes": [
+        {
+          "file": "rand/raw/RAND_RRA2849-1.pdf",
+          "sha256": "e728155ee84b2000d7a38f1b26e16bcfaee231412953f679ebcd64d597eaa2b6",
+          "bytes": 1178937
+        }
+      ],
+      "licence_or_usage": "Copyrighted RAND publication. Store only metadata and concise summaries; consult RAND terms before redistribution.",
+      "availability_note": null
+    },
+    {
+      "source_id": "mitre_attack",
+      "source_name": "MITRE ATT&CK Enterprise",
+      "source_url": "https://attack.mitre.org/",
+      "source_version": "20.1",
+      "retrieval_date": "2026-12-05",
+      "status": "imported",
+      "record_count": 2245,
+      "unmapped_record_count": 0,
+      "missing_metadata": {
+        "section_id": 2230,
+        "description": 2
+      },
+      "parsing_error_count": 0,
+      "imported_files": [
+        "mitre_attack/raw/enterprise-attack.json"
+      ],
+      "source_file_hashes": [
+        {
+          "file": "mitre_attack/raw/enterprise-attack.json",
+          "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+          "bytes": 55277605
+        }
+      ],
+      "licence_or_usage": "MITRE grants use for research, development, and commercial purposes; reproduce its required copyright designation and license notice (https://attack.mitre.org/resources/terms-of-use/).",
+      "availability_note": null
+    },
+    {
+      "source_id": "mitre_atlas",
+      "source_name": "MITRE ATLAS",
+      "source_url": "https://atlas.mitre.org/",
+      "source_version": "2026.11",
+      "retrieval_date": "2026-12-05",
+      "status": "imported",
+      "record_count": 469,
+      "unmapped_record_count": 0,
+      "missing_metadata": {
+        "section_id": 469
+      },
+      "parsing_error_count": 0,
+      "imported_files": [
+        "mitre_atlas/raw/ATLAS-2026.11.yaml"
+      ],
+      "source_file_hashes": [
+        {
+          "file": "mitre_atlas/raw/ATLAS-2026.11.yaml",
+          "sha256": "e35c866d6a8758643a81c0bb78b83516d96d60eb4f0a7044379ea9e4d500d3ce",
+          "bytes": 1277908
+        }
+      ],
+      "licence_or_usage": "MITRE ATLAS data repository is licensed under Apache License 2.0; preserve its copyright and license notices (https://github.com/mitre-atlas/atlas-data/blob/main/LICENSE).",
+      "availability_note": null
+    },
+    {
+      "source_id": "nist_sp800_53",
+      "source_name": "NIST SP 800-53 Security and Privacy Controls",
+      "source_url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls",
+      "source_version": "5.2.0",
+      "retrieval_date": "2026-12-05",
+      "status": "imported",
+      "record_count": 324,
+      "unmapped_record_count": 0,
+      "missing_metadata": {
+        "description": 23
+      },
+      "parsing_error_count": 0,
+      "imported_files": [
+        "nist/raw/NIST_SP-800-53_rev5_catalog.json"
+      ],
+      "source_file_hashes": [
+        {
+          "file": "nist/raw/NIST_SP-800-53_rev5_catalog.json",
+          "sha256": "64ca6b4161de51ab6af098a7d101d326f14c95e1abf721396cd8a049e8115eeb",
+          "bytes": 10448237
+        }
+      ],
+      "licence_or_usage": "NIST catalog content is U.S. Government work; the official OSCAL Content repository states its content is dedicated to the public domain under CC0. Retain attribution and source notices.",
+      "availability_note": null
+    },
+    {
+      "source_id": "threagile",
+      "source_name": "Threagile Threat Modeling Toolkit",
+      "source_url": "https://threagile.io/",
+      "source_version": null,
+      "retrieval_date": "2026-12-05",
+      "status": "imported",
+      "record_count": 1,
+      "unmapped_record_count": 1,
+      "missing_metadata": {
+        "source_version": 1,
+        "section_id": 1,
+        "reference_id": 1,
+        "description": 1
+      },
+      "parsing_error_count": 0,
+      "imported_files": [
+        "threagile/raw/model.md"
+      ],
+      "source_file_hashes": [
+        {
+          "file": "threagile/raw/model.md",
+          "sha256": "94eccb993f729d14db8857ddc9d51ea84cc35aa772995002f7340520cf092efc",
+          "bytes": 1418
+        }
+      ],
+      "licence_or_usage": "Threagile toolkit is distributed under the MIT License; verify that separately imported documents and example models retain applicable notices.",
+      "availability_note": null
+    }
+  ]
+}
