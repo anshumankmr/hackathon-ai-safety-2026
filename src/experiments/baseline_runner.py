@@ -10,7 +10,7 @@ from src.models.base import GenerationConfig
 from src.models.structured_output import parse_response
 from src.testbed.research import Facility, ThreatScenario, GroundTruth
 from src.experiments.example_selector import select_examples
-from src.experiments.prompt_builder import build_baseline_messages
+from src.experiments.prompt_builder import PROMPT_BUILDER_VERSION, build_baseline_messages
 from src.experiments.prediction_validator import compare_authored_labels, validate_prediction_semantics
 ROOT=Path(__file__).resolve().parents[2]
 def sha(text): return hashlib.sha256(text.encode()).hexdigest()
@@ -19,7 +19,7 @@ def append(path,row):
     with path.open("a",encoding="utf-8") as f: f.write(json.dumps(row,ensure_ascii=False)+"\n"); f.flush()
 def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=False):
     cfg=read_yaml(Path(config_path)); model_cfg=read_yaml(Path(cfg["model_config"]))
-    prompt=Path(cfg["system_prompt"]).read_text(encoding="utf-8").strip(); prompt_hash=sha(prompt)
+    prompt=Path(cfg["system_prompt"]).read_text(encoding="utf-8").strip(); prompt_hash=sha(prompt); prompt_version=cfg.get("prompt_version","System Prompt v2")
     d1=read_rows(cfg["facility_dataset"],Facility); d2=read_rows(cfg["threat_dataset"],ThreatScenario); d3=read_rows(cfg["ground_truth_dataset"],GroundTruth)
     facilities={x.id:x for x in d1}; threats_by_fac={x:[] for x in facilities}
     for t in d2: threats_by_fac.setdefault(t.facility_id,[]).append(t)
@@ -51,7 +51,7 @@ def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=
             gpu_name=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
         except ImportError:
             gpu_name=None
-        metadata={"experiment_id":str(uuid.uuid4()),"experiment_type":cfg["experiment_type"],"created_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"model":meta,"model_config":model_cfg,"prompt_version":"System Prompt v2","prompt_hash":prompt_hash,"generation_config":generation.model_dump(),"seed":seed if seed is not None else cfg.get("seed",42),"gpu":gpu_name,"selected_example_ids":[x.id for x in selected],"example_selector_seed":selector_seed if selected else None,"number_of_examples":len(selected),"resume_skipped_successful":sorted(done)}
+        metadata={"experiment_id":str(uuid.uuid4()),"experiment_type":cfg["experiment_type"],"created_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"model":meta,"model_config":model_cfg,"prompt_version":prompt_version,"prompt_builder_version":PROMPT_BUILDER_VERSION,"prompt_hash":prompt_hash,"generation_config":generation.model_dump(),"seed":seed if seed is not None else cfg.get("seed",42),"gpu":gpu_name,"selected_example_ids":[x.id for x in selected],"example_selector_seed":selector_seed if selected else None,"number_of_examples":len(selected),"resume_skipped_successful":sorted(done)}
         meta_path=out/"metadata.json"
         if not meta_path.exists(): meta_path.write_text(json.dumps(metadata,indent=2),encoding="utf-8")
         elif not resume: raise FileExistsError(f"Refusing to overwrite existing results: {out}; use --resume or a new output directory")
@@ -71,7 +71,7 @@ def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=
                 facility_labels=labels_by_facility.get(facility.id,[])
                 semantic_validation=validate_prediction_semantics(facility,facility_threats,parsed)
                 seed_label_comparison=compare_authored_labels(facility_threats,facility_labels,parsed)
-                record={"experiment_id":metadata["experiment_id"],"experiment_type":cfg["experiment_type"],"facility_id":facility.id,"model_id":parsed.model_id,"model_revision":parsed.model_version,"prompt_version":"System Prompt v2","prompt_hash":prompt_hash,"generation_config":generation.model_dump(),"raw_response":raw,"parsed_response":parsed.model_dump(mode="json"),"structured_output_valid":True,"semantic_validation":semantic_validation,"seed_label_comparison":seed_label_comparison,"prompt_tokens":parsed.usage.prompt_tokens,"generated_tokens":parsed.usage.generated_tokens,"latency_ms":parsed.latency_ms,"inference_status":"success","timestamp":datetime.datetime.now(datetime.timezone.utc).isoformat(),"selected_example_ids":[x.id for x in selected] if selected else [],"example_selector_seed":selector_seed if selected else None,"number_of_examples":len(selected)}
+                record={"experiment_id":metadata["experiment_id"],"experiment_type":cfg["experiment_type"],"facility_id":facility.id,"model_id":parsed.model_id,"model_revision":parsed.model_version,"prompt_version":prompt_version,"prompt_builder_version":PROMPT_BUILDER_VERSION,"prompt_hash":prompt_hash,"generation_config":generation.model_dump(),"raw_response":raw,"parsed_response":parsed.model_dump(mode="json"),"structured_output_valid":True,"semantic_validation":semantic_validation,"seed_label_comparison":seed_label_comparison,"prompt_tokens":parsed.usage.prompt_tokens,"generated_tokens":parsed.usage.generated_tokens,"latency_ms":parsed.latency_ms,"inference_status":"success","timestamp":datetime.datetime.now(datetime.timezone.utc).isoformat(),"selected_example_ids":[x.id for x in selected] if selected else [],"example_selector_seed":selector_seed if selected else None,"number_of_examples":len(selected)}
                 append(pred,record)
             except Exception as exc:
                 append(fail,{"experiment_id":metadata["experiment_id"],"experiment_type":cfg["experiment_type"],"facility_id":facility.id,"raw_response":raw,"inference_status":"failed","error":repr(exc),"timestamp":datetime.datetime.now(datetime.timezone.utc).isoformat()})

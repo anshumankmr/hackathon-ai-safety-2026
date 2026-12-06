@@ -34,11 +34,19 @@ def validate_prediction_semantics(facility, threats, response):
     }
     seen = set()
     issues = []
-    predicted_ids = []
 
     for index, finding in enumerate(response.findings):
         threat_id = finding.threat_id
-        predicted_ids.append(threat_id)
+
+        invalid_refs = sorted(set(finding.evidence_refs) - canonical_evidence)
+        if invalid_refs:
+            issues.append({
+                "code": "INVALID_EVIDENCE_REFERENCE",
+                "finding_index": index,
+                "threat_id": threat_id,
+                "values": invalid_refs,
+            })
+
         threat = by_threat_id.get(threat_id)
         if threat is None and threat_id in by_scenario_id:
             threat = by_scenario_id[threat_id]
@@ -63,15 +71,6 @@ def validate_prediction_semantics(facility, threats, response):
                 "value": threat.threat_id,
             })
         seen.add(threat.threat_id)
-
-        invalid_refs = sorted(set(finding.evidence_refs) - canonical_evidence)
-        if invalid_refs:
-            issues.append({
-                "code": "INVALID_EVIDENCE_REFERENCE",
-                "finding_index": index,
-                "threat_id": threat.threat_id,
-                "values": invalid_refs,
-            })
 
         required_fact_refs = {
             f"fact:{facility.id}:{predicate.fact}"

@@ -1,71 +1,150 @@
-"""Leakage-aware baseline prompt construction."""
+"""Leakage-aware baseline prompt construction.
+
+Prompt v3 layout: each threat carries its predicates next to the current fact
+state, the facility manifest is reduced to identifiers and scope, and few-shot
+demonstrations are separate user/assistant turns that contain only the facts
+their single threat needs. Classification is still left to the model.
+"""
 import json
-from src.models.base import GenerationConfig
-from src.models.base import AnalysisResponse
-from src.models.structured_output import parse_response
 from src.experiments.example_selector import LABEL_MAP
+from src.experiments.prediction_validator import _rule_classification
 
-def _threat_prompt_record(threat):
-    """Keep the scenario record key distinct from its external threat ID."""
-    record=threat.model_dump(mode="json")
-    record["scenario_id"]=record.pop("id")
-    return record
+PROMPT_BUILDER_VERSION="v3"
+MISSING_STATUS="MISSING"
+ASSESSMENT_REQUEST=(
+    "Assess every threat_definition for this facility_manifest. Return exactly "
+    "expected_finding_count findings whose threat_id values are exactly "
+    "expected_threat_ids, in the same order, and no others. For each predicate, "
+    "compare current_status/current_value with required_value: the predicate "
+    "holds when they are equal, is explicitly false when they differ, and is "
+    "unresolved when current_status is UNKNOWN or MISSING. Classify as "
+    "NOT_APPLICABLE if any predicate is explicitly false, otherwise UNKNOWN if "
+    "any predicate is unresolved, otherwise APPLICABLE. Cite each predicate's "
+    "evidence_ref. Use only this facility's facts and evidence references."
+)
 
-def _assessment_facts(facility):
-    """Expose explicit tri-state facts and canonical fact evidence references."""
-    facts=[]
-    for key,fact in facility.facts.items():
-        facts.append({
-            "fact_key":key,
-            "status":fact.status,
-            "value":fact.value,
-            "evidence_refs":[f"fact:{facility.id}:{key}"],
+def _fact_ref(facility,key): return f"fact:{facility.id}:{key}"
+
+def _predicate_records(facility,threat):
+    """Pair every predicate with the current fact state; never pre-evaluate it."""
+    rows=[("precondition",p) for p in threat.preconditions]+[("unsafe_when",threat.unsafe_when)]
+    records=[]
+    for role,predicate in rows:
+        fact=facility.facts.get(predicate.fact)
+        records.append({
+            "role":role,
+            "fact":predicate.fact,
+            "required_value":predicate.equals,
+            "current_status":fact.status if fact else MISSING_STATUS,
+            "current_value":fact.value if fact else None,
+            "evidence_ref":_fact_ref(facility,predicate.fact) if fact else None,
         })
-    return facts
+    return records
+
+def _threat_prompt_record(facility,threat):
+    """Classification-relevant fields only; drops provenance and the
+    misleadingly named applicable_preconditions/security_impact copies."""
+    return {
+        "threat_id":threat.threat_id,
+        "scenario_id":threat.id,
+        "title":threat.title,
+        "category":threat.category,
+        "scenario":threat.scenario,
+        "severity":threat.severity,
+        "relevant_asset_refs":threat.relevant_asset_refs,
+        "trust_boundary":threat.trust_boundary,
+        "control_refs":threat.control_refs,
+        "recommendation":threat.recommendation,
+        "predicates":_predicate_records(facility,threat),
+    }
+
+def _facility_summary(facility,asset_ids=None):
+    """Facility identity and scope; facts are supplied once, in assessment_facts."""
+    return {
+        "id":facility.id,
+        "name":facility.name,
+        "purpose":facility.purpose,
+        "boundaries":facility.boundaries,
+        "assets":[{"id":a.id,"kind":a.kind,"boundary":a.boundary,"classification":a.classification} for a in facility.assets if asset_ids is None or a.id in asset_ids],
+        "scope_note":facility.scope_note,
+    }
+
+def _assessment_facts(facility,keys=None):
+    """Expose explicit tri-state facts and canonical fact evidence references."""
+    return [
+        {"fact_key":key,"status":fact.status,"value":fact.value,"evidence_refs":[_fact_ref(facility,key)]}
+        for key,fact in facility.facts.items() if keys is None or key in keys
+    ]
+
+def _unique_threats(threats):
+    seen=set(); unique=[]
+    for threat in threats:
+        if threat.threat_id not in seen: seen.add(threat.threat_id); unique.append(threat)
+    return unique
+
+def _request_body(facility,threats,security_context=None,fact_keys=None,asset_ids=None):
+    threats=_unique_threats(threats)
+    return {
+        "facility_manifest":_facility_summary(facility,asset_ids),
+        "assessment_facts":_assessment_facts(facility,fact_keys),
+        "threat_definitions":[_threat_prompt_record(facility,t) for t in threats],
+        "security_context":security_context,
+        "expected_threat_ids":[t.threat_id for t in threats],
+        "expected_finding_count":len(threats),
+        "current_assessment_request":ASSESSMENT_REQUEST,
+    }
+
+def _describe_state(record):
+    if record["current_status"] in ("UNKNOWN",MISSING_STATUS): return f"{record['current_status']}, so the predicate is unresolved"
+    value=json.dumps(record["current_value"])
+    if record["current_value"]==record["required_value"]: return f"{record['current_status']} ({value}), so the predicate holds"
+    return f"{record['current_status']} ({value}), so the predicate is explicitly false"
+
+def _example_explanation(predicates,classification):
+    steps=[f"{p['role']} {p['fact']} requires {json.dumps(p['required_value'])}; {p['evidence_ref'] or 'no fact'} is {_describe_state(p)}." for p in predicates]
+    conclusion={
+        "NOT_APPLICABLE":"A required predicate is explicitly false, so the threat is NOT_APPLICABLE.",
+        "UNKNOWN":"No predicate is explicitly false and at least one is unresolved, so the threat is UNKNOWN.",
+        "APPLICABLE":"All predicates hold, so the threat is APPLICABLE.",
+    }[classification]
+    return " ".join(steps+[conclusion])
+
+def _example_finding(label,facility,threat):
+    """Demonstrate predicate reasoning; never reuse authored-label prose."""
+    classification=LABEL_MAP[label.label]
+    if classification!=_rule_classification(facility,threat):
+        raise ValueError(f"Example {label.id} label disagrees with its predicates")
+    predicates=_predicate_records(facility,threat)
+    unresolved=[p for p in predicates if p["current_status"] in ("UNKNOWN",MISSING_STATUS)]
+    actions={
+        "APPLICABLE":[threat.recommendation],
+        "UNKNOWN":[f"Establish the status of {p['fact']} before reassessing this threat." for p in unresolved],
+        "NOT_APPLICABLE":[],
+    }[classification]
+    return {
+        "threat_id":label.threat_id,
+        "classification":classification,
+        "affected_assets":label.expected_asset_refs,
+        "evidence_refs":[p["evidence_ref"] for p in predicates if p["evidence_ref"]],
+        "severity":threat.severity if classification=="APPLICABLE" else None,
+        # Demonstrations carry no calibrated confidence; do not invent one.
+        "confidence":None,
+        "uncertainties":[f"{p['evidence_ref'] or p['fact']} is {p['current_status']}." for p in unresolved],
+        "mapped_controls":label.control_refs,
+        "recommended_actions":actions,
+        "explanation":_example_explanation(predicates,classification),
+    }
 
 def build_baseline_messages(system_prompt, facility, threats, security_context=None, examples=None):
-    body={
-        "facility_manifest":facility.model_dump(mode="json"),
-        "assessment_facts":_assessment_facts(facility),
-        "threat_definitions":[_threat_prompt_record(t) for t in threats],
-        "security_context":security_context,
-        "few_shot_examples":[],
-    }
+    messages=[{"role":"system","content":system_prompt}]
     for label,example_facility,threat in examples or []:
-        body["few_shot_examples"].append({
-            "input":{
-                "facility_manifest":example_facility.model_dump(mode="json"),
-                "assessment_facts":_assessment_facts(example_facility),
-                "threat_definition":_threat_prompt_record(threat),
-            },
-            "expected_output":{
-                "threat_id":label.threat_id,
-                "classification":LABEL_MAP[label.label],
-                "affected_assets":label.expected_asset_refs,
-                "evidence_refs":label.evidence,
-                "severity":None,
-                "confidence":None,
-                "uncertainties":[],
-                "mapped_controls":label.control_refs,
-                "recommended_actions":[],
-                "explanation":label.expected_finding,
-            },
-        })
-    body["few_shot_guidance"]=(
-        "The few_shot_examples are demonstrations from other training facilities. "
-        "Use them only to learn response format and classification style. Never copy "
-        "their threat IDs, facility facts, evidence, assets, or findings. Return "
-        "findings only for the threat_definitions supplied for the current "
-        "facility_manifest."
-        if body["few_shot_examples"]
-        else "No few-shot demonstrations are provided."
-    )
-    body["current_assessment_request"]=(
-        "Assess each unique threat_definition for this facility_manifest. Return "
-        "exactly one finding per supplied threat definition. Copy the external "
-        "threat_id property exactly; scenario_id is only a scenario record key. "
-        "Evaluate each predicate against assessment_facts.status and value. Use "
-        "only current-facility evidence and its canonical evidence_refs. Do not "
-        "include any finding for a few-shot demonstration or another facility."
-    )
-    return [{"role":"system","content":system_prompt},{"role":"user","content":json.dumps(body,ensure_ascii=False)}]
+        if example_facility.id==facility.id:
+            raise ValueError(f"Few-shot example {label.id} is from the assessed facility")
+        keys={p.fact for p in [*threat.preconditions,threat.unsafe_when]}
+        # Demonstrations carry only the facts and assets their single threat uses.
+        request=_request_body(example_facility,[threat],fact_keys=keys,asset_ids=set(threat.relevant_asset_refs))
+        messages.append({"role":"user","content":json.dumps(request,ensure_ascii=False)})
+        messages.append({"role":"assistant","content":json.dumps({"findings":[_example_finding(label,example_facility,threat)]},ensure_ascii=False)})
+    body=_request_body(facility,threats,security_context)
+    messages.append({"role":"user","content":json.dumps(body,ensure_ascii=False)})
+    return messages
