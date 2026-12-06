@@ -41,13 +41,6 @@ def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=
     out=Path(output_dir or cfg["result_dir"]); out.mkdir(parents=True,exist_ok=True)
     pred=out/"predictions.jsonl"; fail=out/"failures.jsonl"
     done=set()
-    if resume and pred.exists():
-        for line in pred.read_text(encoding="utf-8").splitlines():
-            try:
-                record=json.loads(line)
-                if record.get("inference_status")=="success": done.add(record["facility_id"])
-            except json.JSONDecodeError: pass
-    targets=[f for f in targets if f.id not in done]
     provider=MockProvider() if mock else create_provider(model_config_path); provider.load_model()
     try:
         meta=provider.get_model_metadata()
@@ -62,8 +55,36 @@ def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=
             gpu_name=None
         metadata={"experiment_id":str(uuid.uuid4()),"experiment_type":cfg["experiment_type"],"created_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"model":meta,"model_config_path":model_config_path,"generation_overrides":overrides,"model_config":model_cfg,"prompt_version":prompt_version,"prompt_builder_version":builder_version,"prompt_hash":prompt_hash,"generation_config":generation.model_dump(),"facility_split":split_name,"example_strategy":strategy if selected else None,"seed":seed if seed is not None else cfg.get("seed",42),"gpu":gpu_name,"selected_example_ids":[x.id for x in selected],"example_selector_seed":selector_seed if selected else None,"number_of_examples":len(selected),"resume_skipped_successful":sorted(done)}
         meta_path=out/"metadata.json"
-        if not meta_path.exists(): meta_path.write_text(json.dumps(metadata,indent=2),encoding="utf-8")
-        elif not resume: raise FileExistsError(f"Refusing to overwrite existing results: {out}; use --resume or a new output directory")
+        dataset_keys = ("facility_dataset", "threat_dataset", "ground_truth_dataset")
+        metadata["dataset_hashes"] = {
+            key: hashlib.sha256(Path(cfg[key]).read_bytes()).hexdigest() for key in dataset_keys
+        }
+        if meta_path.exists():
+            if not resume:
+                raise FileExistsError(f"Results already exist: {out}; use --resume or a new directory")
+            previous = json.loads(meta_path.read_text(encoding="utf-8"))
+            identity_fields = ("experiment_type", "model_config", "generation_config", "facility_split",
+                               "prompt_hash", "prompt_version", "prompt_builder_version", "selected_example_ids",
+                               "dataset_hashes")
+            changed = [key for key in identity_fields if previous.get(key) != metadata[key]]
+            if previous["model"]["model_id"] != meta["model_id"]:
+                changed.append("observed model")
+            if changed:
+                raise ValueError(f"Cannot resume: {', '.join(changed)} differs or is unavailable. Use a new output directory.")
+            metadata["experiment_id"] = previous["experiment_id"]
+            if pred.exists():
+                for line in pred.read_text(encoding="utf-8").splitlines():
+                    record = json.loads(line)
+                    if record["experiment_id"] != metadata["experiment_id"]:
+                        raise ValueError("Cannot resume predictions from another experiment")
+                    if record.get("inference_status") == "success":
+                        done.add(record["facility_id"])
+            targets = [facility for facility in targets if facility.id not in done]
+        else:
+            if pred.exists() or fail.exists():
+                raise ValueError("Cannot identify existing records without metadata. Use a new output directory.")
+            with meta_path.open("x", encoding="utf-8") as stream:
+                json.dump(metadata, stream, indent=2)
         for facility in targets:
             started=time.perf_counter(); raw=None
             try:
