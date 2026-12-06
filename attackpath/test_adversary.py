@@ -344,7 +344,7 @@ def test_reasoning_and_usage_reach_the_request_body():
     cfg = load_config(ROOT / 'adversary.openrouter.yaml')
     expected = {
         'target': {'max_tokens': 2048},
-        'attacker': {'effort': 'low'},
+        'attacker': {'max_tokens': 2048},
     }
     for name, section in (('target', cfg['target']), ('attacker', cfg['attacker'])):
         body = extra_body(section)
