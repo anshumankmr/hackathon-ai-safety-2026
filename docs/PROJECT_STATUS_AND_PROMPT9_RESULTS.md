@@ -233,3 +233,11 @@ Results from the testbed scorer on test (78 threats, 4 true findings):
 | Foundation-Sec zero-shot v4 | 0.31 (4/13) | 1.00 | 82.1% |
 
 No configuration gets both: either findings are missed (few-shot) or there are many false alarms (zero-shot). Foundation-Sec few-shot never predicts APPLICABLE. Its 5 NOT_APPLICABLE errors are therefore UNKNOWN predictions. `label_accuracy` has a ceiling of 93.6% on test (73/78) for a perfect three-class model, because the 5 `not_applicable` labels map to `mitigated`.
+
+### Live analysis service check
+
+`src/serving/analysis_service.py` runs the model on any submitted facility and checks each classification against the threat predicates. The API is submit/poll, because generation takes longer than tunnel timeouts. A live run used Llama-3.1-8B few-shot v4 on a Colab L4. The input was an unseen copy of FAC-CAMPUS-02 with `network.storage_public` changed to PRESENT (true). It took 153 s, and the model disagreed with the verifier on 1 of 13 threats:
+- **TH-005 (storage exposed to external clients):** the newly introduced gap. Shape: required true, observed PRESENT. Model and verifier both APPLICABLE.
+- **TH-010 (unscreened external training data):** a pre-existing missing control. Shape: required false, observed ABSENT. The model said NOT_APPLICABLE; the verifier says APPLICABLE.
+
+The live run reproduces the offline finding. The model detects a control that is present and unsafe, and misses a control that is absent.
