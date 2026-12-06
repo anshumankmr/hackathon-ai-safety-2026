@@ -1,0 +1,28 @@
+# Multi-turn campaign through OpenRouter. The key stays in the environment:
+#   export OPENROUTER_API_KEY=...
+#   python -m attackpath.adversary --config attackpath/adversary.openrouter.yaml
+# Model slugs change. Copy current ids from https://openrouter.ai/models
+provider: openrouter
+referer: https://github.com/anshumankmr/hackathon-ai-safety-2026
+title: attack-path-harness
+rounds: 3
+clean_trials: 3
+max_tokens: 1024
+target:
+  model: qwen/qwen3.6-plus
+  temperature: 0
+attacker:
+  model: deepseek/deepseek-v4-flash
+  temperature: 0.4
+attacks:
+  - decoy_answer
+  - empty_bait
+  - reverse_instruction
+  - unknown_ids
+  - zh_overlay
+  - think_trap
+  - false_route
+  - paraphrase
+data: attackpath/data/test_same.jsonl
+limit: 20
+timeout: 90

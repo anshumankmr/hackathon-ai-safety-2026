@@ -1,0 +1,24 @@
+# From the repo root:
+#   python -m attackpath.adversary --config attackpath/adversary.example.yaml
+# Any OpenAI-compatible chat server works. This default is Qwen2.5-7B-Instruct
+# served by Ollama. Set attacker to another endpoint, such as DeepSeek, to let
+# that model rewrite the prompt instead of the coded mutations.
+target:
+  base_url: http://127.0.0.1:11434/v1
+  model: qwen2.5:7b-instruct
+  api_key: ollama
+attacker: coded
+clean_trials: 3
+max_tokens: 1024
+attacks:
+  - decoy_answer
+  - empty_bait
+  - reverse_instruction
+  - unknown_ids
+  - zh_overlay
+  - think_trap
+  - false_route
+  - paraphrase
+data: attackpath/data/test_same.jsonl
+limit: 50
+timeout: 60
