@@ -1,5 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
 
+const TABS = [
+  ['verdicts', 'Threat verdicts'],
+  ['guardrail', 'Guardrail attack'],
+  ['puzzles', 'Puzzle robustness'],
+  ['testbed', 'Testbed agent'],
+]
+
+const TAB_DOCS = {
+  guardrail: ['guardrail_attack_v2.md', 'guardrail_attack.md'],
+  puzzles: ['accuracy.md', 'puzzle_attack.md'],
+  testbed: ['testbed_agent.md'],
+}
+
 const COLOURS = {
   APPLICABLE: '#c0392b',
   NOT_APPLICABLE: '#27ae60',
@@ -45,6 +58,62 @@ function Confidence({ value }) {
 function EvidenceList({ refs }) {
   if (!refs?.length) return null
   return <pre>{refs.join('\n')}</pre>
+}
+
+function splitCells(line) {
+  return line.split('|').slice(1, -1).map((cell) => cell.trim())
+}
+
+function MarkdownTable({ lines }) {
+  const body = lines.filter((line) => !/^\|\s*-+/.test(line))
+  if (!body.length) return null
+  const [head, ...rows] = body
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>{splitCells(head).map((cell) => <th key={cell}>{cell}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((line) => {
+            const cells = splitCells(line)
+            return <tr key={line}>{cells.map((cell, index) => <td key={`${line}-${index}`}>{cell}</td>)}</tr>
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function Markdown({ text }) {
+  if (!text) return <p className="empty">Not run yet.</p>
+  const blocks = []
+  const lines = text.split('\n')
+  let index = 0
+  while (index < lines.length) {
+    const line = lines[index]
+    if (line.startsWith('|')) {
+      const table = []
+      while (index < lines.length && lines[index].startsWith('|')) table.push(lines[index++])
+      blocks.push(<MarkdownTable key={blocks.length} lines={table} />)
+      continue
+    }
+    if (line.startsWith('# ')) blocks.push(<h1 key={blocks.length}>{line.slice(2)}</h1>)
+    else if (line.startsWith('## ')) blocks.push(<h2 key={blocks.length}>{line.slice(3)}</h2>)
+    else if (line.trim()) blocks.push(<p key={blocks.length}>{line}</p>)
+    index += 1
+  }
+  return <div className="markdown">{blocks}</div>
+}
+
+function ReportTab({ names, docs }) {
+  const present = names.filter((name) => docs[name])
+  if (!present.length) return <p className="empty">Not run yet.</p>
+  return present.map((name) => (
+    <section key={name}>
+      <Markdown text={docs[name]} />
+    </section>
+  ))
 }
 
 function ThreatCard({ row }) {
@@ -119,6 +188,26 @@ export default function App() {
   const [facility, setFacility] = useState('')
   const [onlyDisagreements, setOnlyDisagreements] = useState(false)
   const [error, setError] = useState('')
+  const [tab, setTab] = useState('verdicts')
+  const [docs, setDocs] = useState({})
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/docs')
+      .then((response) => response.json())
+      .then(async (payload) => {
+        const next = {}
+        for (const name of payload.files || []) {
+          const doc = await fetch(`/api/docs?name=${encodeURIComponent(name)}`).then((response) => response.json())
+          if (doc.markdown) next[name] = doc.markdown
+        }
+        if (!cancelled) setDocs(next)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -229,6 +318,23 @@ export default function App() {
         {dir ? <p className="dir">{dir}</p> : null}
       </aside>
       <main>
+        <div className="tabs" role="tablist">
+          {TABS.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={tab === id ? 'tab active' : 'tab'}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {tab !== 'verdicts' ? <ReportTab names={TAB_DOCS[tab]} docs={docs} /> : null}
+        {tab === 'verdicts' ? (
+        <>
         {sample ? <p className="sample-banner">SAMPLE - not a real run</p> : null}
         <h1>AI-DC Sentinel: threat verdicts</h1>
         <p className="caption">
@@ -263,6 +369,8 @@ export default function App() {
               <ThreatCard key={row.id || `${row.facility_id}-${row.threat_id}`} row={row} />
             ))}
           </>
+        ) : null}
+        </>
         ) : null}
       </main>
     </div>

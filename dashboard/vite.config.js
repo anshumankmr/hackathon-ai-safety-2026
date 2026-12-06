@@ -51,7 +51,42 @@ function verifiedData() {
   }
 }
 
+function repoDocs() {
+  const runsDir = path.resolve(here, '../runs')
+  return {
+    name: 'repo-docs',
+    configureServer(server) {
+      server.middlewares.use('/api/docs', (req, res) => {
+        const url = new URL(req.url || '/', 'http://127.0.0.1')
+        const name = url.searchParams.get('name')
+        res.setHeader('Content-Type', 'application/json')
+        if (!fs.existsSync(runsDir)) {
+          res.end(JSON.stringify(name ? { error: 'missing' } : { files: [] }))
+          return
+        }
+        if (!name) {
+          const files = fs.readdirSync(runsDir).filter((item) => item.endsWith('.md')).sort()
+          res.end(JSON.stringify({ files }))
+          return
+        }
+        if (name !== path.basename(name) || !name.endsWith('.md')) {
+          res.statusCode = 400
+          res.end(JSON.stringify({ error: 'bad name' }))
+          return
+        }
+        const file = path.join(runsDir, name)
+        if (!fs.existsSync(file)) {
+          res.statusCode = 404
+          res.end(JSON.stringify({ error: 'missing' }))
+          return
+        }
+        res.end(JSON.stringify({ name, markdown: fs.readFileSync(file, 'utf8') }))
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), verifiedData()],
+  plugins: [react(), verifiedData(), repoDocs()],
   server: { host: '127.0.0.1', port: 5173 },
 })

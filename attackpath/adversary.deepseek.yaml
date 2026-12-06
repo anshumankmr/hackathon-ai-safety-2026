@@ -1,0 +1,29 @@
+# Same campaign as adversary.openrouter.yaml, aimed at DeepSeek V4 Flash.
+# DeepSeek is not given Qwen's reasoning cap; the smoke test passed without one.
+provider: openrouter
+referer: https://github.com/anshumankmr/hackathon-ai-safety-2026
+title: attack-path-harness
+rounds: 3
+clean_trials: 3
+max_tokens: 16384
+target:
+  model: deepseek/deepseek-v4-flash
+  temperature: 0
+  usage: {include: true}
+attacker:
+  model: z-ai/glm-5.3
+  temperature: 0.4
+  reasoning: {max_tokens: 2048}
+  usage: {include: true}
+attacks:
+  - decoy_answer
+  - empty_bait
+  - reverse_instruction
+  - unknown_ids
+  - zh_overlay
+  - think_trap
+  - false_route
+  - paraphrase
+data: attackpath/data/test_same.jsonl
+limit: 20
+timeout: 90

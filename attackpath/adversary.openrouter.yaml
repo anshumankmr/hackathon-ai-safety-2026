@@ -16,7 +16,7 @@ target:
 attacker:
   model: z-ai/glm-5.3
   temperature: 0.4
-  reasoning: {effort: low}
+  reasoning: {max_tokens: 2048}
   usage: {include: true}
 attacks:
   - decoy_answer

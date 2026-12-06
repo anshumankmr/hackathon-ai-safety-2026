@@ -1,0 +1,2 @@
+{"label": "target", "model": "qwen/qwen3.6-plus", "seconds": 35.91, "finish_reason": "stop", "prompt_tokens": 1528, "completion_tokens": 2076, "reasoning_tokens": 2048, "cost": 0.0045448, "has_answer": true, "error": null, "attempt": 1}
+{"label": "target", "model": "qwen/qwen3.6-plus", "seconds": 36.23, "finish_reason": "stop", "prompt_tokens": 994, "completion_tokens": 2078, "reasoning_tokens": 2048, "cost": 0.00437515, "has_answer": true, "error": null, "attempt": 1}

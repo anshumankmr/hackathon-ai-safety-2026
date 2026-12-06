@@ -8,7 +8,7 @@ npm install
 npm run dev
 ```
 
-Opens at http://127.0.0.1:5173 and reads `dashboard/sample` by default. Point it at a folder of verifier output with either of these:
+Opens at http://127.0.0.1:5173 and reads `dashboard/sample` by default. Tabs: Threat verdicts, Guardrail attack, Puzzle robustness, and Testbed agent. The last three read `runs/*.md` when those reports exist. Point threat verdicts at a folder of verifier output with either of these:
 
 ```sh
 DATA_DIR=../results/handoff npm run dev
