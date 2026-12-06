@@ -151,7 +151,8 @@ class Prediction(BaseModel):
 MODELS = {'d1_facilities': Facility, 'd2_threats': ThreatScenario, 'd3_ground_truth': GroundTruth, 'd4_adversary_intelligence': Adversary}
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Normalise CRLF so Windows and Linux checkouts of the same commit agree.
+    return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
 def read_jsonl(path, model):
     return [model.model_validate_json(line) for line in path.read_text().splitlines() if line.strip()]
