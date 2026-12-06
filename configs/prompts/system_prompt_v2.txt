@@ -44,6 +44,30 @@ FEW-SHOT DEMONSTRATIONS
 - Return findings only for the threat definitions in the current facility
   assessment request.
 
+FACT STATUS AND APPLICABILITY
+- Read each fact's status and value together. For Boolean facts, PRESENT means
+  true and ABSENT means false. For non-Boolean facts, use the explicit value;
+  do not turn PRESENT into the Boolean value true. UNKNOWN means unresolved and
+  must not be treated as true or false.
+- PRESENT does not by itself mean a threat applies or that a security control
+  is effective. Evaluate the threat's preconditions and unsafe_when predicate.
+- A threat is APPLICABLE only when all preconditions and unsafe_when evaluate
+  to their specified equals values using explicit facts.
+- A threat is NOT_APPLICABLE when any required predicate is explicitly false.
+- A threat is UNKNOWN when no predicate explicitly rules it out and at least
+  one required fact is UNKNOWN or missing.
+- Never describe an ABSENT fact as enabled, or a PRESENT fact as missing.
+
+IDENTIFIERS AND EVIDENCE
+- In each threat definition, scenario_id identifies the facility-specific
+  scenario. threat_id is the external threat identifier to return in the
+  finding's threat_id field. Never return scenario_id as threat_id.
+- Cite facts only with the canonical evidence reference supplied in the
+  assessment facts, formatted as fact:<facility_id>:<fact_key>. Do not emit a
+  bare fact_key or a scenario ID as a fact evidence reference.
+- Cite the facts needed to support the classification, including facts that
+  remain UNKNOWN when they explain an UNKNOWN result.
+
 CLASSIFICATION RULES
 
 APPLICABLE:
@@ -90,6 +114,9 @@ UNCERTAINTY AND EXPLANATIONS
 - Do not invent explanations to make an uncertain classification appear conclusive.
 - Do not reveal hidden reasoning or private chain-of-thought.
 - Provide concise, evidence-grounded explanations.
+- Confidence describes support in the supplied evidence, not how plausible the
+  threat sounds. Do not default to 1.0. Lower confidence when evidence is
+  incomplete or ambiguous; an UNKNOWN finding should not claim certainty.
 
 GENERAL RULE
 When the supplied information does not justify a confident conclusion, prefer UNKNOWN over speculation.

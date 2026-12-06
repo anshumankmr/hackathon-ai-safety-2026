@@ -11,6 +11,7 @@ from src.models.structured_output import parse_response
 from src.testbed.research import Facility, ThreatScenario, GroundTruth
 from src.experiments.example_selector import select_examples
 from src.experiments.prompt_builder import build_baseline_messages
+from src.experiments.prediction_validator import compare_authored_labels, validate_prediction_semantics
 ROOT=Path(__file__).resolve().parents[2]
 def sha(text): return hashlib.sha256(text.encode()).hexdigest()
 def append(path,row):
@@ -22,7 +23,9 @@ def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=
     d1=read_rows(cfg["facility_dataset"],Facility); d2=read_rows(cfg["threat_dataset"],ThreatScenario); d3=read_rows(cfg["ground_truth_dataset"],GroundTruth)
     facilities={x.id:x for x in d1}; threats_by_fac={x:[] for x in facilities}
     for t in d2: threats_by_fac.setdefault(t.facility_id,[]).append(t)
-    labels_by_scenario={x.scenario_id:x for x in d3}
+    labels_by_facility={}
+    for label in d3:
+        labels_by_facility.setdefault(label.facility_id,[]).append(label)
     selected=[]; selector_seed=seed if seed is not None else cfg.get("example_selector_seed",cfg.get("seed",42))
     if cfg["experiment_type"]=="few_shot":
         selected=select_examples(d3,facilities,int(cfg.get("number_of_examples",3)),selector_seed)
@@ -64,7 +67,11 @@ def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=
                 messages=build_baseline_messages(prompt,facility,threats_by_fac.get(facility.id,[]),examples=example_rows)
                 raw,usage=provider.generate(messages,generation)
                 parsed=parse_response(raw,facility_id=facility.id,model_id=meta.get("model_id",model_cfg["model"]["id"]),model_version=meta.get("revision"),usage={k:v for k,v in usage.items() if k!="gpu_metrics"},latency_ms=(time.perf_counter()-started)*1000,generation_settings=generation.model_dump(),gpu_metrics=usage.get("gpu_metrics",{}))
-                record={"experiment_id":metadata["experiment_id"],"experiment_type":cfg["experiment_type"],"facility_id":facility.id,"model_id":parsed.model_id,"model_revision":parsed.model_version,"prompt_version":"System Prompt v2","prompt_hash":prompt_hash,"generation_config":generation.model_dump(),"raw_response":raw,"parsed_response":parsed.model_dump(mode="json"),"structured_output_valid":True,"prompt_tokens":parsed.usage.prompt_tokens,"generated_tokens":parsed.usage.generated_tokens,"latency_ms":parsed.latency_ms,"inference_status":"success","timestamp":datetime.datetime.now(datetime.timezone.utc).isoformat(),"selected_example_ids":[x.id for x in selected] if selected else [],"example_selector_seed":selector_seed if selected else None,"number_of_examples":len(selected)}
+                facility_threats=threats_by_fac.get(facility.id,[])
+                facility_labels=labels_by_facility.get(facility.id,[])
+                semantic_validation=validate_prediction_semantics(facility,facility_threats,parsed)
+                seed_label_comparison=compare_authored_labels(facility_threats,facility_labels,parsed)
+                record={"experiment_id":metadata["experiment_id"],"experiment_type":cfg["experiment_type"],"facility_id":facility.id,"model_id":parsed.model_id,"model_revision":parsed.model_version,"prompt_version":"System Prompt v2","prompt_hash":prompt_hash,"generation_config":generation.model_dump(),"raw_response":raw,"parsed_response":parsed.model_dump(mode="json"),"structured_output_valid":True,"semantic_validation":semantic_validation,"seed_label_comparison":seed_label_comparison,"prompt_tokens":parsed.usage.prompt_tokens,"generated_tokens":parsed.usage.generated_tokens,"latency_ms":parsed.latency_ms,"inference_status":"success","timestamp":datetime.datetime.now(datetime.timezone.utc).isoformat(),"selected_example_ids":[x.id for x in selected] if selected else [],"example_selector_seed":selector_seed if selected else None,"number_of_examples":len(selected)}
                 append(pred,record)
             except Exception as exc:
                 append(fail,{"experiment_id":metadata["experiment_id"],"experiment_type":cfg["experiment_type"],"facility_id":facility.id,"raw_response":raw,"inference_status":"failed","error":repr(exc),"timestamp":datetime.datetime.now(datetime.timezone.utc).isoformat()})
