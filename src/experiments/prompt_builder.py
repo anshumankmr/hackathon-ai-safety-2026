@@ -1,16 +1,20 @@
 """Leakage-aware baseline prompt construction.
 
-Prompt v4 layout: each threat carries its predicates next to the current fact
+Prompt v4/v5 layout: each threat carries its predicates next to the current fact
 state, the facility manifest is reduced to identifiers and scope, and few-shot
 demonstrations are separate user/assistant turns that contain only the facts
 their single threat needs. Classification is still left to the model, which
 writes its per-predicate explanation before the classification it supports.
+v5 changes only the demonstration wording: each step names the required and
+observed values and says whether they match, so "observed false" is not read
+as "predicate false". v4 wording stays available for reproducing v4 runs.
 """
 import json
 from src.experiments.example_selector import LABEL_MAP
 from src.experiments.prediction_validator import _rule_classification
 
-PROMPT_BUILDER_VERSION="v4"
+PROMPT_BUILDER_VERSION="v5"
+BUILDER_VERSIONS=("v4","v5")
 MISSING_STATUS="MISSING"
 ASSESSMENT_REQUEST=(
     "Assess every threat_definition for this facility_manifest. Return exactly "
@@ -103,8 +107,21 @@ def _describe_state(record):
     if record["current_value"]==record["required_value"]: return f"{record['current_status']} ({value}), so the predicate holds"
     return f"{record['current_status']} ({value}), so the predicate is explicitly false"
 
-def _example_explanation(predicates,classification):
-    steps=[f"{p['role']} {p['fact']} requires {json.dumps(p['required_value'])}; {p['evidence_ref'] or 'no fact'} is {_describe_state(p)}." for p in predicates]
+def _v4_step(p):
+    return f"{p['role']} {p['fact']} requires {json.dumps(p['required_value'])}; {p['evidence_ref'] or 'no fact'} is {_describe_state(p)}."
+
+def _v5_step(p):
+    """Name both values and the comparison result, never the value alone."""
+    required=json.dumps(p["required_value"]); ref=p["evidence_ref"] or "no fact"
+    if p["current_status"] in ("UNKNOWN",MISSING_STATUS):
+        return f"{p['role']} {p['fact']}: required {required}, observed {p['current_status']} at {ref}; the predicate is unresolved."
+    observed=f"{p['current_status']} ({json.dumps(p['current_value'])})"
+    result="the values match, so the predicate holds" if p["current_value"]==p["required_value"] else "the values differ, so the predicate is explicitly false"
+    return f"{p['role']} {p['fact']}: required {required}, observed {observed} at {ref}; {result}."
+
+def _example_explanation(predicates,classification,version=PROMPT_BUILDER_VERSION):
+    step=_v4_step if version=="v4" else _v5_step
+    steps=[step(p) for p in predicates]
     conclusion={
         "NOT_APPLICABLE":"A required predicate is explicitly false, so the threat is NOT_APPLICABLE.",
         "UNKNOWN":"No predicate is explicitly false and at least one is unresolved, so the threat is UNKNOWN.",
@@ -112,7 +129,7 @@ def _example_explanation(predicates,classification):
     }[classification]
     return " ".join(steps+[conclusion])
 
-def _example_finding(label,facility,threat):
+def _example_finding(label,facility,threat,version=PROMPT_BUILDER_VERSION):
     """Demonstrate predicate reasoning; never reuse authored-label prose."""
     classification=LABEL_MAP[label.label]
     if classification!=_rule_classification(facility,threat):
@@ -127,7 +144,7 @@ def _example_finding(label,facility,threat):
     # Key order matters: the explanation is generated before the classification.
     return {
         "threat_id":label.threat_id,
-        "explanation":_example_explanation(predicates,classification),
+        "explanation":_example_explanation(predicates,classification,version),
         "classification":classification,
         "affected_assets":label.expected_asset_refs,
         "evidence_refs":[p["evidence_ref"] for p in predicates if p["evidence_ref"]],
@@ -139,16 +156,19 @@ def _example_finding(label,facility,threat):
         "recommended_actions":actions,
     }
 
-def build_baseline_messages(system_prompt, facility, threats, security_context=None, examples=None):
+def build_baseline_messages(system_prompt, facility, threats, security_context=None, examples=None, version=PROMPT_BUILDER_VERSION, allow_same_facility_examples=False):
+    """allow_same_facility_examples is only for validating prompts on train
+    facilities; the caller must exclude the demonstrated threats from scoring."""
+    if version not in BUILDER_VERSIONS: raise ValueError(f"Unknown prompt builder version: {version}")
     messages=[{"role":"system","content":system_prompt}]
     for label,example_facility,threat in examples or []:
-        if example_facility.id==facility.id:
+        if example_facility.id==facility.id and not allow_same_facility_examples:
             raise ValueError(f"Few-shot example {label.id} is from the assessed facility")
         keys={p.fact for p in [*threat.preconditions,threat.unsafe_when]}
         # Demonstrations carry only the facts and assets their single threat uses.
         request=_request_body(example_facility,[threat],fact_keys=keys,asset_ids=set(threat.relevant_asset_refs))
         messages.append({"role":"user","content":json.dumps(request,ensure_ascii=False)})
-        messages.append({"role":"assistant","content":json.dumps({"findings":[_example_finding(label,example_facility,threat)]},ensure_ascii=False)})
+        messages.append({"role":"assistant","content":json.dumps({"findings":[_example_finding(label,example_facility,threat,version)]},ensure_ascii=False)})
     body=_request_body(facility,threats,security_context)
     messages.append({"role":"user","content":json.dumps(body,ensure_ascii=False)})
     return messages

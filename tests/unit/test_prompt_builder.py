@@ -1,11 +1,11 @@
-"""Prompt v4 guards against example leakage and supplies predicate state."""
+"""Prompt v4/v5 guards against example leakage and supplies predicate state."""
 import json
 from pathlib import Path
 
 import pytest
 
 from src.experiments.baseline_runner import run
-from src.experiments.example_selector import LABEL_MAP, select_examples
+from src.experiments.example_selector import LABEL_MAP, REQUIRED_SHAPES, example_shape, select_examples, select_examples_by_shape
 from src.experiments.prediction_validator import _rule_classification, validate_prediction_semantics
 from src.experiments.prompt_builder import build_baseline_messages
 from src.models.base import AnalysisResponse
@@ -96,3 +96,53 @@ def test_mock_few_shot_run_records_prompt_v4(tmp_path, monkeypatch):
     assert metadata["prompt_version"] == record["prompt_version"] == "System Prompt v4"
     assert record["prompt_builder_version"] == "v4" and record["number_of_examples"] == 3
     assert "semantic_validation" in record and not (out / "failures.jsonl").exists()
+
+
+def _explanations(messages):
+    return [json.loads(m["content"])["findings"][0]["explanation"] for m in messages if m["role"] == "assistant"]
+
+
+def test_v4_wording_is_reproducible_and_v5_names_the_comparison(data):
+    facilities, target_threats, _, examples, _ = data
+    v4 = build_baseline_messages("system", facilities[TARGET], target_threats, examples=examples, version="v4")
+    v5 = build_baseline_messages("system", facilities[TARGET], target_threats, examples=examples, version="v5")
+    assert all(" requires " in e and "values match" not in e for e in _explanations(v4))
+    assert all("required " in e and "observed " in e for e in _explanations(v5))
+    with pytest.raises(ValueError):
+        build_baseline_messages("system", facilities[TARGET], target_threats, version="v9")
+
+
+def test_shape_selection_covers_missing_control_from_train_only(data):
+    facilities, _, labels, _, _ = data
+    threats = {t.id: t for t in read_jsonl(ROOT / "datasets/d2_threats.jsonl", ThreatScenario)}
+    selected = select_examples_by_shape(labels, facilities, threats, 42)
+    assert selected == select_examples_by_shape(labels, facilities, threats, 42)
+    assert [example_shape(x, facilities[x.facility_id], threats[x.scenario_id]) for x in selected] == list(REQUIRED_SHAPES)
+    assert all(x.split == "train" for x in selected)
+    examples = [(x, facilities[x.facility_id], threats[x.scenario_id]) for x in selected]
+    messages = build_baseline_messages("system", facilities[TARGET], [], examples=examples, version="v5")
+    missing_control = _explanations(messages)[0]
+    assert "required false, observed ABSENT (false)" in missing_control
+    assert "the values match, so the predicate holds" in missing_control and missing_control.endswith("APPLICABLE.")
+
+
+@pytest.mark.parametrize("config,excluded", [
+    ("configs/experiments/few_shot.yaml", {"FAC-LAB-01": ["TH-004"], "FAC-LAB-02": ["TH-011"], "FAC-LAB-03": ["TH-008"]}),
+    ("configs/experiments/few_shot_v5.yaml", {"FAC-LAB-01": ["TH-004"], "FAC-LAB-02": ["TH-008", "TH-011"], "FAC-LAB-03": ["TH-006"]}),
+])
+def test_train_validation_keeps_test_time_examples_and_marks_exclusions(tmp_path, monkeypatch, config, excluded):
+    monkeypatch.chdir(ROOT)
+    out = run(config, output_dir=tmp_path / "val", mock=True, split="train")
+    records = [json.loads(line) for line in (out / "predictions.jsonl").read_text(encoding="utf-8").splitlines()]
+    metadata = json.loads((out / "metadata.json").read_text(encoding="utf-8"))
+    assert not (out / "failures.jsonl").exists() and metadata["facility_split"] == "train"
+    assert {r["facility_id"]: r["exclude_from_scoring_threat_ids"] for r in records} == excluded
+    assert all(r["selected_example_ids"] == metadata["selected_example_ids"] for r in records)
+
+
+def test_dev_and_test_runs_never_mark_exclusions(tmp_path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    out = run("configs/experiments/few_shot_v5.yaml", output_dir=tmp_path / "dev", mock=True, split="dev")
+    records = [json.loads(line) for line in (out / "predictions.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 3 and all(r["exclude_from_scoring_threat_ids"] == [] for r in records)
+    assert all(r["prompt_builder_version"] == "v5" and r["number_of_examples"] == 4 for r in records)
