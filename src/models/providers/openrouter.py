@@ -17,7 +17,9 @@ class OpenRouterProvider:
 
     def generate(self, messages, generation_config):
         raw, finish = call(self.model_cfg['id'], messages, generation_config.max_new_tokens,
-                           generation_config.temperature, self.ledger)
+                           generation_config.temperature, self.ledger, seed=generation_config.seed,
+                           extra={"top_p": generation_config.top_p,
+                                  "repetition_penalty": generation_config.repetition_penalty})
         last = self.ledger[-1]
         log = os.environ.get('OPENROUTER_CALL_LOG')  # finish_reason and cost; Usage only takes token counts
         if log:

@@ -34,7 +34,7 @@ function noiseChanged(row) {
 }
 
 function isSampleRun(runName, rows) {
-  return runName === 'sample_mock' || rows.some((row) => row.model === 'sample-fixture')
+  return runName === 'sample_mock' || rows.some((row) => row.model === 'sample-fixture' || row.model === 'mock')
 }
 
 function Confidence({ value }) {

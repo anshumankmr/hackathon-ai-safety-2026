@@ -25,9 +25,11 @@ facilities={f.id:f for f in read_rows(ROOT/'datasets/d1_facilities.jsonl',Facili
 threats=read_rows(ROOT/'datasets/d2_threats.jsonl',ThreatScenario)
 rows=[]; summary=collections.Counter()
 for run_dir in args.run_dirs:
-    model=json.loads((run_dir/'metadata.json').read_text(encoding='utf-8'))['model_config']['model']['id']
     for line in (run_dir/'predictions.jsonl').read_text(encoding='utf-8').splitlines():
         record=json.loads(line); facility=facilities[record['facility_id']]
+        model = record.get('model_id') or record['parsed_response'].get('model_id')
+        if not model:
+            raise ValueError(f'Missing observed model ID for {facility.id} in {run_dir}')
         excluded=set(record.get('exclude_from_scoring_threat_ids',[]))
         findings={}
         for finding in record['parsed_response']['findings']: findings.setdefault(finding['threat_id'],finding)
