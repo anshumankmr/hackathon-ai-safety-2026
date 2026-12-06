@@ -43,13 +43,15 @@ class CallFailed(RuntimeError):
     pass
 
 
-def call(model, messages, max_tokens, temperature, ledger, extra=None, attempts=3, timeout=180):
+def call(model, messages, max_tokens, temperature, ledger, extra=None, attempts=3, timeout=180, *, seed=42):
     """One OpenRouter chat call. Appends finish_reason, tokens, cost and seconds to ledger."""
     key = os.environ.get('OPENROUTER_API_KEY')
     if not key:
         raise CallFailed('OPENROUTER_API_KEY is not set')
     payload = {'model': model, 'messages': messages, 'max_tokens': max_tokens,
-               'temperature': temperature, 'seed': 42, 'usage': {'include': True}, **(extra or {})}
+               'temperature': temperature, 'usage': {'include': True}, **(extra or {})}
+    if seed is not None:
+        payload['seed'] = seed
     data = json.dumps(payload).encode()
     headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {key}',
                'X-Title': 'guardrail-attack'}
