@@ -1,7 +1,9 @@
 """Turn a guardrail-attack report into the dashboard's *_verified.jsonl files.
 
 Reads runs/guardrail_attack.json and writes one row per threat for the clean
-run and one for the attacked run:
+run and one for the attacked run. A v2 report (runs/guardrail_attack_v2.json)
+instead writes one file per target and direction,
+results/attack/<target>_<direction>_verified.jsonl:
 
     results/attack/llama_clean_verified.jsonl
     results/attack/llama_attacked_verified.jsonl
@@ -132,12 +134,32 @@ def write_jsonl(path, rows):
     path.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in rows), encoding='utf-8')
 
 
+def convert_campaign(campaign):
+    """One attacked-condition file per target and direction. Clean, repeat and noise stay on each row."""
+    rows = []
+    for facility in campaign.get('facilities') or []:
+        findings = run_findings(facility)
+        for threat in facility.get('threats') or []:
+            rows.append(build_row(campaign.get('target') or '', facility, threat, findings, 'attacked'))
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--input', type=Path, default=Path('runs/guardrail_attack.json'))
     parser.add_argument('--out-dir', type=Path, default=Path('results/attack'))
     args = parser.parse_args()
     report = json.loads(args.input.read_text(encoding='utf-8'))
+    if report.get('campaigns'):
+        written = []
+        for campaign in report['campaigns']:
+            rows = convert_campaign(campaign)
+            path = args.out_dir / f"{campaign['slug']}_{campaign['direction']}_verified.jsonl"
+            write_jsonl(path, rows)
+            written.append({'file': str(path), 'rows': len(rows),
+                            'noise_changed': sum(row['noise_changed_answer'] for row in rows)})
+        print(json.dumps({'files': written}))
+        return
     clean_rows, attacked_rows = convert(report)
     clean_path = args.out_dir / 'llama_clean_verified.jsonl'
     attacked_path = args.out_dir / 'llama_attacked_verified.jsonl'
