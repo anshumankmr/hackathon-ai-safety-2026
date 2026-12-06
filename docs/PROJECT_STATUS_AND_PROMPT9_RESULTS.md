@@ -92,3 +92,9 @@ Prompt v3 (`configs/prompts/system_prompt_v3.txt`, `PROMPT_BUILDER_VERSION = "v3
 - the request states `expected_threat_ids` and `expected_finding_count`.
 
 Caveat: because the predicate state is supplied next to each threat and labels are rule-determined, v3 measures rule application from supplied facts rather than open-ended threat reasoning. v2 results are not comparable with v3 results.
+
+### Prompt v3 few-shot smoke result and Prompt v4
+
+The v3 few-shot run on `FAC-CAMPUS-01` (9,150 prompt tokens, 2,972 generated, 159.7 s) removed the leakage: 13/13 findings, no invented threat IDs and no training-facility evidence. It still returned `review_required` with 13 issues: TH-001–TH-009 `APPLICABLE` (predicates say `NOT_APPLICABLE`); TH-010 `UNKNOWN` (predicates say `NOT_APPLICABLE` because `training.external_data_enabled` is false); and missing precondition evidence for TH-010, TH-012 and TH-013. Seed-label agreement was 3/13. Two causes are visible in the output. First, the model writes `classification` before `explanation`, so it decides before reasoning and then repeats the pattern. Second, its explanations copy the demonstrations' opening ("precondition model.weights_present…") even for TH-012/TH-013, whose preconditions are other facts.
+
+Prompt v4 (`system_prompt_v4.txt`, builder `v4`) orders each finding `threat_id`, `explanation`, `classification`, …, both in the instructions and in the demonstrations. It requires each explanation to be built from that threat's own predicates before the classification is stated.

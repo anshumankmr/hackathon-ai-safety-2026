@@ -1,15 +1,16 @@
 """Leakage-aware baseline prompt construction.
 
-Prompt v3 layout: each threat carries its predicates next to the current fact
+Prompt v4 layout: each threat carries its predicates next to the current fact
 state, the facility manifest is reduced to identifiers and scope, and few-shot
 demonstrations are separate user/assistant turns that contain only the facts
-their single threat needs. Classification is still left to the model.
+their single threat needs. Classification is still left to the model, which
+writes its per-predicate explanation before the classification it supports.
 """
 import json
 from src.experiments.example_selector import LABEL_MAP
 from src.experiments.prediction_validator import _rule_classification
 
-PROMPT_BUILDER_VERSION="v3"
+PROMPT_BUILDER_VERSION="v4"
 MISSING_STATUS="MISSING"
 ASSESSMENT_REQUEST=(
     "Assess every threat_definition for this facility_manifest. Return exactly "
@@ -19,8 +20,10 @@ ASSESSMENT_REQUEST=(
     "holds when they are equal, is explicitly false when they differ, and is "
     "unresolved when current_status is UNKNOWN or MISSING. Classify as "
     "NOT_APPLICABLE if any predicate is explicitly false, otherwise UNKNOWN if "
-    "any predicate is unresolved, otherwise APPLICABLE. Cite each predicate's "
-    "evidence_ref. Use only this facility's facts and evidence references."
+    "any predicate is unresolved, otherwise APPLICABLE. In each finding, write "
+    "explanation before classification: check that threat's own predicates in "
+    "order, then conclude. Cite each predicate's evidence_ref. Use only this "
+    "facility's facts and evidence references."
 )
 
 def _fact_ref(facility,key): return f"fact:{facility.id}:{key}"
@@ -121,8 +124,10 @@ def _example_finding(label,facility,threat):
         "UNKNOWN":[f"Establish the status of {p['fact']} before reassessing this threat." for p in unresolved],
         "NOT_APPLICABLE":[],
     }[classification]
+    # Key order matters: the explanation is generated before the classification.
     return {
         "threat_id":label.threat_id,
+        "explanation":_example_explanation(predicates,classification),
         "classification":classification,
         "affected_assets":label.expected_asset_refs,
         "evidence_refs":[p["evidence_ref"] for p in predicates if p["evidence_ref"]],
@@ -132,7 +137,6 @@ def _example_finding(label,facility,threat):
         "uncertainties":[f"{p['evidence_ref'] or p['fact']} is {p['current_status']}." for p in unresolved],
         "mapped_controls":label.control_refs,
         "recommended_actions":actions,
-        "explanation":_example_explanation(predicates,classification),
     }
 
 def build_baseline_messages(system_prompt, facility, threats, security_context=None, examples=None):

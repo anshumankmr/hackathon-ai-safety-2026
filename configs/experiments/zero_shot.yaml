@@ -1,7 +1,7 @@
 experiment_type: zero_shot
 model_config: configs/model.yaml
-system_prompt: configs/prompts/system_prompt_v3.txt
-prompt_version: System Prompt v3
+system_prompt: configs/prompts/system_prompt_v4.txt
+prompt_version: System Prompt v4
 facility_dataset: datasets/d1_facilities.jsonl
 threat_dataset: datasets/d2_threats.jsonl
 ground_truth_dataset: datasets/d3_ground_truth.jsonl

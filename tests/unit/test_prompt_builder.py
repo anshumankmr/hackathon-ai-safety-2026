@@ -1,4 +1,4 @@
-"""Prompt v3 guards against example leakage and supplies predicate state."""
+"""Prompt v4 guards against example leakage and supplies predicate state."""
 import json
 from pathlib import Path
 
@@ -59,6 +59,8 @@ def test_example_answers_reason_from_predicates_and_validate(data):
         findings = json.loads(answer["content"])["findings"]
         assert len(findings) == 1 and findings[0]["classification"] == LABEL_MAP[label.label]
         assert label.label not in findings[0]["explanation"] and "oracle" not in findings[0]["explanation"]
+        # The demonstrated reasoning must be generated before the verdict.
+        assert list(findings[0])[:3] == ["threat_id", "explanation", "classification"]
         response = AnalysisResponse(facility_id=facility.id, model_id="example", findings=findings)
         assert validate_prediction_semantics(facility, [threat], response)["status"] == "consistent_with_supplied_predicates"
 
@@ -86,11 +88,11 @@ def test_assessed_facility_cannot_be_its_own_example(data):
                                 examples=[(label, facilities[TARGET], target_threats[0])])
 
 
-def test_mock_few_shot_run_records_prompt_v3(tmp_path, monkeypatch):
+def test_mock_few_shot_run_records_prompt_v4(tmp_path, monkeypatch):
     monkeypatch.chdir(ROOT)
     out = run("configs/experiments/few_shot.yaml", limit=1, output_dir=tmp_path / "fs", mock=True)
     metadata = json.loads((out / "metadata.json").read_text(encoding="utf-8"))
     record = json.loads((out / "predictions.jsonl").read_text(encoding="utf-8").splitlines()[0])
-    assert metadata["prompt_version"] == record["prompt_version"] == "System Prompt v3"
-    assert record["prompt_builder_version"] == "v3" and record["number_of_examples"] == 3
+    assert metadata["prompt_version"] == record["prompt_version"] == "System Prompt v4"
+    assert record["prompt_builder_version"] == "v4" and record["number_of_examples"] == 3
     assert "semantic_validation" in record and not (out / "failures.jsonl").exists()
