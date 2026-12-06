@@ -1,0 +1,31 @@
+# Cybersecurity-specialised comparison model, same Llama 3.1 8B backbone.
+# Instruction-tuned on 4096-token sequences (model card); prompts here are longer.
+# Licence: see the model repository NOTICE.md before use or redistribution.
+provider: local_huggingface
+model:
+  id: fdtn-ai/Foundation-Sec-8B-Instruct
+  revision: null
+  local_files_only: true
+  trust_remote_code: false
+hardware:
+  device_map: auto
+  torch_dtype: auto
+  quantization: 4bit
+  compute_dtype: bfloat16
+  double_quant: true
+generation:
+  # Default 0 (greedy) matches the Llama runs, so the primary comparison is fair.
+  # Temperature sweep: 0, 0.1, 0.2, 0.3, 0.4, 0.5 via `--temperature`, on train/dev only.
+  # The model card suggests 0.1 (deterministic use) and 0.3 (benchmarking).
+  # Values > 0 sample with top_p below; one seed per run, so repeat seeds before trusting a gap.
+  temperature: 0
+  top_p: 1.0
+  # Experiment configs set max_new_tokens: 4096 and take precedence over this value;
+  # use `--max-new-tokens` to change it. A full 13-finding answer needs ~2.6-2.8k tokens,
+  # so values below ~3500 risk truncated, unparseable JSON.
+  max_new_tokens: 4096
+  repetition_penalty: 1.0
+  seed: 42
+runtime:
+  timeout_seconds: 120
+  max_retries: 0

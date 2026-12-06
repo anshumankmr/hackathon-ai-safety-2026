@@ -2,22 +2,36 @@
 from __future__ import annotations
 import hashlib
 import json
+from datetime import date
 from pathlib import Path
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-SCHEMA = '1.0.0'
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
+SCHEMA = '2.0.0'
 Label = Literal['finding', 'mitigated', 'not_applicable', 'not_assessed', 'accepted_lab_risk', 'out_of_scope']
 
 class Record(BaseModel):
     model_config = ConfigDict(extra='forbid')
     id: str
-    schema_version: Literal['1.0.0'] = SCHEMA
+    schema_version: Literal['2.0.0'] = SCHEMA
 
 class Fact(BaseModel):
     model_config = ConfigDict(extra='forbid')
+    status: Literal['PRESENT', 'ABSENT', 'UNKNOWN']
     value: StrictBool | StrictInt | StrictStr | None
     origin: Literal['repository_configuration', 'local_test', 'synthetic_assumption', 'unknown']
     evidence: list[str] = Field(min_length=1)
+
+    @model_validator(mode='after')
+    def validate_status_value(self):
+        if self.status == 'UNKNOWN' and self.value is not None:
+            raise ValueError('UNKNOWN facts must have null value')
+        if self.status != 'UNKNOWN' and self.value is None:
+            raise ValueError('PRESENT/ABSENT facts require a known value')
+        if isinstance(self.value, bool) and ((self.status == 'PRESENT') != self.value):
+            raise ValueError('Boolean fact status must match its value')
+        if self.status == 'ABSENT' and not isinstance(self.value, bool):
+            raise ValueError('ABSENT is only valid for an explicitly false boolean fact')
+        return self
 
 class Asset(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -92,6 +106,8 @@ class Threat(Record):
 class GroundTruth(Record):
     facility_id: str
     threat_id: str
+    scenario_id: str
+    expected_asset_refs: list[str] = Field(min_length=1)
     split: Literal['train', 'dev', 'test']
     label: Label
     severity: Literal['info', 'low', 'medium', 'high', 'critical']
@@ -100,6 +116,14 @@ class GroundTruth(Record):
     control_refs: list[str]
     oracle_basis: Literal['authored_scenario_rule'] = 'authored_scenario_rule'
     review_status: Literal['seed_requires_expert_review'] = 'seed_requires_expert_review'
+
+class ThreatScenario(Threat):
+    threat_id: str
+    facility_id: str
+    relevant_asset_refs: list[str] = Field(min_length=1)
+    trust_boundary: str
+    applicable_preconditions: list[Predicate]
+    security_impact: str
 
 class Capability(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -114,6 +138,9 @@ class Adversary(Record):
     actor_catalog_id: str
     source_refs: list[str] = Field(min_length=1)
     capabilities: list[Capability] = Field(min_length=1)
+    attribution_confidence: Literal['high', 'moderate', 'low', 'unknown']
+    attribution_confidence_basis: str = Field(min_length=1)
+    publication_date: date | None
     scope_note: str
     facility_application: str
 
@@ -121,10 +148,11 @@ class Prediction(BaseModel):
     model_config = ConfigDict(extra='forbid')
     id: str
     label: Label
-MODELS = {'d1_facilities': Facility, 'd2_threats': Threat, 'd3_ground_truth': GroundTruth, 'd4_adversary_intelligence': Adversary}
+MODELS = {'d1_facilities': Facility, 'd2_threats': ThreatScenario, 'd3_ground_truth': GroundTruth, 'd4_adversary_intelligence': Adversary}
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Normalise CRLF so Windows and Linux checkouts of the same commit agree.
+    return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
 def read_jsonl(path, model):
     return [model.model_validate_json(line) for line in path.read_text().splitlines() if line.strip()]
@@ -133,12 +161,12 @@ def decide(facility: Facility, threat: Threat) -> Label:
     if threat.reference_out_of_scope and facility.kind == 'configured_reference':
         return 'out_of_scope'
     values = [(facility.facts.get(c.fact), c.equals) for c in threat.preconditions]
-    if any((f is not None and f.value is not None and (f.value is not expected) for f, expected in values)):
+    if any((f is not None and f.status != 'UNKNOWN' and (f.value is not expected) for f, expected in values)):
         return 'not_applicable'
-    if any((f is None or f.value is None for f, _ in values)):
+    if any((f is None or f.status == 'UNKNOWN' for f, _ in values)):
         return 'not_assessed'
     fact = facility.facts.get(threat.unsafe_when.fact)
-    if fact is None or fact.value is None:
+    if fact is None or fact.status == 'UNKNOWN':
         return 'not_assessed'
     if fact.value is not threat.unsafe_when.equals:
         return 'mitigated'
@@ -176,7 +204,8 @@ def validate_bundle(directory: Path, check_repository=False):
             for source in getattr(record, 'source_refs', []):
                 check(source in sources, 'Unknown source citation')
     facilities = {f.id: f for f in datasets['d1_facilities']}
-    threats = {t.id: t for t in datasets['d2_threats']}
+    threats = {t.id: t for t in (Threat.model_validate({**t, 'schema_version':SCHEMA}) for t in json.loads((directory / 'threat_seed.json').read_text()))}
+    scenarios = {s.id: s for s in datasets['d2_threats']}
     families = {}
     for facility in facilities.values():
         families.setdefault(facility.family_id, set()).add(facility.split)
@@ -195,11 +224,24 @@ def validate_bundle(directory: Path, check_repository=False):
     for threat in threats.values():
         for ref in [*threat.technique_refs, *threat.control_refs]:
             check(ref in refs, f'Unverified control/technique ID: {ref}')
+    check(len(scenarios) == len(datasets['d2_threats']), 'Duplicate scenario ID')
+    for scenario in scenarios.values():
+        check(scenario.facility_id in facilities, 'Unknown scenario facility')
+        check(scenario.threat_id in threats, 'Unknown scenario threat template')
+        facility = facilities[scenario.facility_id]
+        asset_ids = {a.id for a in facility.assets}
+        check(set(scenario.relevant_asset_refs) <= asset_ids, 'Unknown scenario asset reference')
+        check(scenario.trust_boundary in facility.boundaries, 'Unknown scenario trust boundary')
+        check(scenario.applicable_preconditions == threats[scenario.threat_id].preconditions, 'Scenario preconditions drift')
+        check(scenario.source_refs == threats[scenario.threat_id].source_refs, 'Scenario provenance drift')
     pairs = set()
     for result in datasets['d3_ground_truth']:
         check((result.facility_id, result.threat_id) not in pairs, 'Duplicate oracle pair')
         pairs.add((result.facility_id, result.threat_id))
         facility, threat = (facilities[result.facility_id], threats[result.threat_id])
+        scenario = scenarios[result.scenario_id]
+        check(scenario.facility_id == facility.id and scenario.threat_id == threat.id, 'Ground-truth scenario linkage mismatch')
+        check(result.expected_asset_refs == scenario.relevant_asset_refs, 'Ground-truth expected assets drift')
         check(result.split == facility.split, 'Ground-truth split mismatch')
         check(result.label == decide(facility, threat), 'Ground-truth label disagrees with scenario rule')
         check(result.control_refs == threat.control_refs, 'Ground-truth control mapping drift')
@@ -208,6 +250,7 @@ def validate_bundle(directory: Path, check_repository=False):
             check(evidence.startswith(f'fact:{facility.id}:'), 'Evidence points outside this facility')
             check(evidence.removeprefix(f'fact:{facility.id}:') in facility.facts, 'Missing fact evidence')
     check(pairs == {(f, t) for f in facilities for t in threats}, 'Incomplete oracle coverage')
+    check({(s.facility_id, s.threat_id) for s in scenarios.values()} == pairs, 'Incomplete scenario coverage')
     for actor in datasets['d4_adversary_intelligence']:
         for capability in actor.capabilities:
             check(capability.technique_ref in refs, 'Unverified adversary technique')
@@ -241,7 +284,7 @@ def export_evaluation(directory: Path, destination: Path, split='test'):
         'd2_threats': [x.model_dump(exclude=hidden_threat) for x in datasets['d2_threats']],
         'd4_adversary_intelligence': [x.model_dump() for x in datasets['d4_adversary_intelligence']],
     }
-    inputs = [{'facility': f.model_dump(exclude={'changes', 'changes_from'}), 'knowledge': knowledge}
+    inputs = [{'facility': f.model_dump(exclude={'changes', 'changes_from'}), 'knowledge': {**knowledge, 'd2_threats': [x.model_dump(exclude=hidden_threat) for x in datasets['d2_threats'] if x.facility_id == f.id]}}
               for f in datasets['d1_facilities'] if f.split == split]
     public = destination / 'evaluation_inputs.jsonl'
     public.write_text(''.join((json.dumps(x, sort_keys=True) + '\n' for x in inputs)))

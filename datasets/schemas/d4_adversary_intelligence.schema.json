@@ -45,6 +45,21 @@
       "title": "Actor Name",
       "type": "string"
     },
+    "attribution_confidence": {
+      "enum": [
+        "high",
+        "moderate",
+        "low",
+        "unknown"
+      ],
+      "title": "Attribution Confidence",
+      "type": "string"
+    },
+    "attribution_confidence_basis": {
+      "minLength": 1,
+      "title": "Attribution Confidence Basis",
+      "type": "string"
+    },
     "capabilities": {
       "items": {
         "$ref": "#/$defs/Capability"
@@ -61,9 +76,21 @@
       "title": "Id",
       "type": "string"
     },
+    "publication_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Publication Date"
+    },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },
@@ -86,6 +113,9 @@
     "actor_catalog_id",
     "source_refs",
     "capabilities",
+    "attribution_confidence",
+    "attribution_confidence_basis",
+    "publication_date",
     "scope_note",
     "facility_application"
   ],

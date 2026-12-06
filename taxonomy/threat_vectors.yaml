@@ -1,3 +1,220 @@
-# Source-backed entries only. Populate with provenance before use.
-entries: []
+schema_version: "1.0.0"
+categories:
+  - category_id: identity_access
+    title: Identity and Access Management
+    description: Threats to identity proofing, authentication, authorization, privileged roles, credentials, and account lifecycle.
+  - category_id: network_security
+    title: Network Security
+    description: Threats to network boundaries, exposed services, segmentation, and confidentiality or integrity of communications.
+  - category_id: model_weight_security
+    title: Model Weight Security
+    description: Threats to confidentiality and integrity of model artifacts, including unauthorized access, theft, and modification.
+  - category_id: data_storage_security
+    title: Data and Storage Security
+    description: Threats to confidentiality, integrity, and controlled movement of datasets, checkpoints, logs, and stored artifacts.
+  - category_id: physical_infrastructure_security
+    title: Physical Infrastructure Security
+    description: Threats requiring physical proximity or access to facilities, racks, devices, or accelerator hardware.
+  - category_id: personnel_security
+    title: Personnel Security
+    description: Threats involving coercion, recruitment, social engineering, or misuse of legitimate personnel access.
+  - category_id: software_deployment_security
+    title: Software and Deployment Security
+    description: Threats to software components, build and deployment pipelines, registries, and automated artifact processing.
+  - category_id: hardware_supply_chain_security
+    title: Hardware and Supply Chain Security
+    description: Threats introduced through suppliers, components, firmware, equipment, and acquisition or maintenance channels.
+  - category_id: monitoring_governance
+    title: Monitoring and Governance
+    description: Threats that impair security telemetry, auditability, risk oversight, or the ability to detect and respond.
 
+entries:
+  - internal_id: AIDC-IAM-001
+    category: identity_access
+    title: Compromise or misuse of privileged identities
+    description: A privileged or service identity is compromised, misused, or granted more access than its operational role requires.
+    relevant_asset_types: [human_identity, service_identity, identity_provider, secrets_store, model_storage, control_plane]
+    required_preconditions:
+      - An identity with access to a protected AI data-centre asset exists.
+      - A credential, session, authorization decision, or role assignment can be misused.
+    evidence_requirements:
+      - Identity and role configuration, including privilege boundaries.
+      - Authentication, token issuance, and authorization audit events.
+      - Asset-to-identity access policy and observed access records.
+    defensive_recommendations:
+      - Apply least privilege and separate human, service, and identity-administration roles.
+      - Require strong authentication for privileged identities and rotate exposed credentials.
+      - Review access grants and alert on anomalous privileged activity.
+    provenance:
+      - {source_id: mitre_attack, reference_id: T1078, title: Valid Accounts, source_version: "20.1"}
+      - {source_id: mitre_atlas, reference_id: AML.T0012, title: Valid Accounts, source_version: "2026.11"}
+      - {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Exploitation of exposed credentials}
+
+  - internal_id: AIDC-NET-001
+    category: network_security
+    title: Exploitation of an exposed or weakly isolated service
+    description: A reachable service or insufficient network boundary allows unauthorized access into an AI data-centre component.
+    relevant_asset_types: [api_gateway, inference_service, management_service, container, network_boundary]
+    required_preconditions:
+      - A service is reachable from a less-trusted network or principal.
+      - A vulnerability, unsafe configuration, or missing boundary control is present.
+    evidence_requirements:
+      - Network and service exposure configuration.
+      - Firewall, gateway, and segmentation rules for the affected path.
+      - Service version, vulnerability assessment, and request audit records.
+    defensive_recommendations:
+      - Minimize exposed services and enforce explicit network boundaries.
+      - Patch affected components and require authenticated, authorized service access.
+      - Test segmentation from each relevant trust zone.
+    provenance:
+      - {source_id: mitre_attack, reference_id: T1190, title: Exploit Public-Facing Application, source_version: "20.1"}
+      - {source_id: mitre_atlas, reference_id: AML.T0122, title: Exploitation of Remote Services, source_version: "2026.11"}
+      - {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Exploiting vulnerabilities for which a patch exists (attacking non-updated software)}
+
+  - internal_id: AIDC-MODEL-001
+    category: model_weight_security
+    title: Unauthorized access to or extraction of model artifacts
+    description: A principal obtains model weights or equivalent protected model artifacts outside an authorized workflow.
+    relevant_asset_types: [model_weights, model_registry, object_storage, backup, inference_service, identity]
+    required_preconditions:
+      - A model artifact or a means to recover its contents exists.
+      - An unauthorized principal can reach the artifact, its backup, or a model extraction interface.
+    evidence_requirements:
+      - Model artifact inventory, classification, and storage locations.
+      - Object access policies, version identifiers, and access logs.
+      - Artifact digest, registry metadata, and inference access telemetry where relevant.
+    defensive_recommendations:
+      - Restrict artifact and backup access to narrowly scoped identities.
+      - Encrypt artifacts at rest and in transit and audit reads and exports.
+      - Verify artifact integrity and review inference exposure for extraction risk.
+    provenance:
+      - {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Model extraction}
+      - {source_id: mitre_atlas, reference_id: AML.T0044, title: Full AI Model Access, source_version: "2026.11"}
+      - {source_id: mitre_attack, reference_id: T1530, title: Data from Cloud Storage, source_version: "20.1"}
+
+  - internal_id: AIDC-DATA-001
+    category: data_storage_security
+    title: Unauthorized access to or exfiltration of stored AI data
+    description: Datasets, checkpoints, configuration, or other stored information are accessed or transferred without authorization.
+    relevant_asset_types: [training_dataset, checkpoint, object_storage, data_catalog, backup, audit_store]
+    required_preconditions:
+      - Sensitive or operationally useful information is stored or reachable from a data repository.
+      - Access controls, monitoring, or transfer restrictions can be bypassed or are insufficient.
+    evidence_requirements:
+      - Data inventory, classification, and repository access-control policy.
+      - Storage and network access logs covering the suspected access path.
+      - Data movement records and integrity checks for affected objects.
+    defensive_recommendations:
+      - Enforce least-privilege repository access and separate read, write, and administration roles.
+      - Encrypt stored data and restrict or monitor bulk transfer paths.
+      - Maintain reviewable access logs and test backup and export permissions.
+    provenance:
+      - {source_id: mitre_attack, reference_id: T1530, title: Data from Cloud Storage, source_version: "20.1"}
+      - {source_id: mitre_atlas, reference_id: AML.T0036, title: Data from Information Repositories, source_version: "2026.11"}
+      - {source_id: mitre_attack, reference_id: T1213, title: Data from Information Repositories, source_version: "20.1"}
+
+  - internal_id: AIDC-PHYS-001
+    category: physical_infrastructure_security
+    title: Unauthorized physical access to facility systems
+    description: An unauthorized person reaches, alters, observes, or removes protected systems or media through physical access.
+    relevant_asset_types: [facility, secure_zone, rack, server, accelerator, removable_media]
+    required_preconditions:
+      - Protected equipment or media is present at a physical location.
+      - A person can reach the location or bypass its access-control process.
+    evidence_requirements:
+      - Physical access authorization and visitor records.
+      - Door, rack, and asset monitoring events for the relevant area.
+      - Chain-of-custody and inspection records for affected equipment or media.
+    defensive_recommendations:
+      - Restrict and review access to sensitive rooms and equipment.
+      - Record visitors and monitor access to protected zones.
+      - Inspect equipment and media after maintenance, delivery, or suspected access.
+    provenance:
+      - {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Direct physical access to sensitive systems}
+      - {source_id: mitre_atlas, reference_id: AML.T0041, title: Physical Environment Access, source_version: "2026.11"}
+      - {source_id: mitre_attack, reference_id: T1200, title: Hardware Additions, source_version: "20.1"}
+
+  - internal_id: AIDC-PERS-001
+    category: personnel_security
+    title: Coercion, recruitment, or misuse of personnel access
+    description: A person with legitimate or prospective access is recruited, coerced, deceived, or acts outside authorized duties.
+    relevant_asset_types: [human_identity, privileged_identity, personnel_process, facility, model_storage]
+    required_preconditions:
+      - Personnel or contractors have access to relevant systems, information, or facilities.
+      - A personnel or identity process can be exploited or misuse is not detected promptly.
+    evidence_requirements:
+      - Role and access authorization history for relevant personnel.
+      - Personnel screening, access agreement, transfer, and termination records, subject to privacy policy.
+      - Correlated identity, facility, and audit events relevant to the suspected activity.
+    defensive_recommendations:
+      - Apply role-appropriate screening, access agreements, and prompt access revocation.
+      - Separate sensitive duties and monitor high-impact privileged actions.
+      - Use privacy-respecting reporting and insider-risk processes with human review.
+    provenance:
+      - {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Bribes and cooperation}
+      - {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Candidate placement}
+      - {source_id: mitre_attack, reference_id: T1078, title: Valid Accounts, source_version: "20.1"}
+
+  - internal_id: AIDC-SOFT-001
+    category: software_deployment_security
+    title: Vulnerable software or automated artifact-processing compromise
+    description: A vulnerability or unsafe build, deployment, registry, or artifact-processing step enables unauthorized code execution or modification.
+    relevant_asset_types: [source_repository, build_pipeline, package_registry, container_registry, deployment_service, model_loader]
+    required_preconditions:
+      - Software or artifacts are built, fetched, loaded, or processed by an AI infrastructure component.
+      - An exploitable weakness or insufficient validation exists in that component or workflow.
+    evidence_requirements:
+      - Software inventory, dependency provenance, and vulnerability findings.
+      - Build, registry, deployment, and artifact-validation logs.
+      - Integrity attestations or digests for the affected software and artifacts.
+    defensive_recommendations:
+      - Patch supported components and validate dependencies and artifacts before use.
+      - Restrict who can publish to registries and deploy to protected environments.
+      - Require integrity checks and review the security of automated artifact processing.
+    provenance:
+      - {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Discovering existing vulnerabilities in the ML stack}
+      - {source_id: mitre_atlas, reference_id: AML.T0119, title: Exploit Automated Artifact Processing Pipeline, source_version: "2026.11"}
+      - {source_id: mitre_attack, reference_id: T1190, title: Exploit Public-Facing Application, source_version: "20.1"}
+
+  - internal_id: AIDC-SUPPLY-001
+    category: hardware_supply_chain_security
+    title: Compromise or tampering introduced through the hardware supply chain
+    description: A supplier, component, firmware, or equipment delivery introduces an unauthorized modification or hidden functionality.
+    relevant_asset_types: [hardware_component, accelerator, firmware, supplier, acquisition_process, maintenance_channel]
+    required_preconditions:
+      - A third-party component or service is acquired, maintained, or incorporated into the facility.
+      - Provenance, inspection, authenticity, or tamper-detection measures are incomplete or bypassed.
+    evidence_requirements:
+      - Supplier assessment and acquisition records.
+      - Component identity, provenance, firmware version, and integrity evidence.
+      - Inspection, maintenance, and tamper-detection records for affected equipment.
+    defensive_recommendations:
+      - Assess suppliers and document component provenance and expected configuration.
+      - Verify component authenticity and inspect high-impact equipment and firmware.
+      - Define tamper reporting and response steps across acquisition and maintenance.
+    provenance:
+      - {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Services and equipment the organization uses}
+      - {source_id: mitre_attack, reference_id: T1195.003, title: Compromise Hardware Supply Chain, source_version: "20.1"}
+      - {source_id: mitre_atlas, reference_id: AML.T0010.000, title: Hardware, source_version: "2026.11"}
+      - {source_id: mitre_atlas, reference_id: AML.T0017.004, title: Hardware Trojans, source_version: "2026.11"}
+
+  - internal_id: AIDC-GOV-001
+    category: monitoring_governance
+    title: Impairment or loss of security telemetry and audit evidence
+    description: Security logging, monitoring, or audit evidence is disabled, altered, incomplete, or inaccessible to authorized reviewers.
+    relevant_asset_types: [audit_store, telemetry_pipeline, security_monitor, cloud_control_plane, incident_process]
+    required_preconditions:
+      - Security-relevant events are generated by in-scope systems.
+      - An actor or failure can alter, suppress, or prevent review of those events.
+    evidence_requirements:
+      - Logging and monitoring configuration, retention policy, and health status.
+      - Audit pipeline delivery and integrity checks, including clock and access controls.
+      - Security event coverage and incident review records for the affected systems.
+    defensive_recommendations:
+      - Restrict and audit changes to logging and monitoring configurations.
+      - Alert on missing telemetry, delivery failures, and changes to audit controls.
+      - Protect audit information and periodically test event coverage and retention.
+    provenance:
+      - {source_id: mitre_attack, reference_id: T1562.008, title: Disable or Modify Cloud Logs, source_version: "20.1"}
+      - {source_id: mitre_atlas, reference_id: AML.T0107, title: Exploitation for Defense Evasion, source_version: "2026.11"}
+      - {source_id: nist_sp800_53, reference_id: au-9, section_id: au, title: Protection of Audit Information, source_version: "5.2.0"}

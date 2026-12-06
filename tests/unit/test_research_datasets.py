@@ -14,7 +14,7 @@ DIRECTORY=Path(__file__).resolve().parents[2]/'datasets'
 def test_checked_in_bundle_and_repository_snapshot():
     data=validate_bundle(DIRECTORY,check_repository=True)
     assert {k:len(v) for k,v in data.items()} == {
-        'd1_facilities':12,'d2_threats':13,'d3_ground_truth':156,'d4_adversary_intelligence':4}
+        'd1_facilities':12,'d2_threats':156,'d3_ground_truth':156,'d4_adversary_intelligence':4}
 
 
 def test_source_changes_do_not_silently_pass_integrity_validation(tmp_path):
@@ -34,9 +34,9 @@ def test_reference_model_preserves_known_limits_and_unknowns():
     assert labels['TH-010']=='not_applicable'    # This worker only generates synthetic data.
     assert labels['TH-012']=='not_assessed'      # No fabricated extraction-resistance result.
     assert labels['TH-013']=='out_of_scope'      # Docker does not validate a physical facility.
-    threat=next(t for t in data['d2_threats'] if t.id=='TH-010')
+    threat=Threat.model_validate({**next(t for t in json.loads((DIRECTORY/'threat_seed.json').read_text()) if t['id']=='TH-010'),'schema_version':'2.0.0'})
     changed=reference.model_copy(deep=True)
-    changed.facts['training.external_data_enabled']=Fact(value=True,origin='synthetic_assumption',evidence=['unit-case'])
+    changed.facts['training.external_data_enabled']=Fact(status='PRESENT',value=True,origin='synthetic_assumption',evidence=['unit-case'])
     assert decide(changed,threat)=='not_assessed' # Missing screening evidence cannot establish safety.
 
 
@@ -117,3 +117,24 @@ def test_json_schemas_publish_all_dataset_record_types():
         schema=json.loads(file.read_text())
         assert schema['additionalProperties'] is False
         assert 'id' in schema['required']
+
+
+def test_four_contract_gaps_are_explicit_and_linked():
+    data=validate_bundle(DIRECTORY)
+    facility=data['d1_facilities'][0]
+    assert all(f.status in {'PRESENT','ABSENT','UNKNOWN'} for f in facility.facts.values())
+    assert all((f.status=='UNKNOWN') == (f.value is None) for f in facility.facts.values())
+    scenarios=data['d2_threats']
+    assert len(scenarios)==len(data['d1_facilities'])*13
+    assert all(s.facility_id and s.relevant_asset_refs and s.trust_boundary in
+        next(f for f in data['d1_facilities'] if f.id==s.facility_id).boundaries for s in scenarios)
+    assert all(g.scenario_id and g.expected_asset_refs for g in data['d3_ground_truth'])
+    assert all(a.attribution_confidence=='unknown' and a.publication_date is None
+        and a.attribution_confidence_basis for a in data['d4_adversary_intelligence'])
+
+
+def test_fact_state_rejects_missing_or_contradictory_values():
+    with pytest.raises(ValidationError):
+        Fact(status='UNKNOWN',value=False,origin='unknown',evidence=['case'])
+    with pytest.raises(ValidationError):
+        Fact(status='ABSENT',value=True,origin='synthetic_assumption',evidence=['case'])

@@ -16,6 +16,14 @@
       "title": "Evidence",
       "type": "array"
     },
+    "expected_asset_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Expected Asset Refs",
+      "type": "array"
+    },
     "expected_finding": {
       "title": "Expected Finding",
       "type": "string"
@@ -52,9 +60,13 @@
       "title": "Review Status",
       "type": "string"
     },
+    "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+    },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },
@@ -87,6 +99,8 @@
     "id",
     "facility_id",
     "threat_id",
+    "scenario_id",
+    "expected_asset_refs",
     "split",
     "label",
     "severity",

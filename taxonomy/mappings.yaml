@@ -1,3 +1,157 @@
-# Explicit, evidence-backed mappings only; no inferred crosswalks in this scaffold.
-entries: []
+schema_version: "1.0.0"
+# A mapping is an analyst-authored relationship, not an official crosswalk.
+# Confidence describes the semantic relationship, not source-record validity.
+entries:
+  - internal_id: AIDC-IAM-001
+    external_references:
+      - target: {source_id: mitre_attack, reference_id: T1078, title: Valid Accounts, source_version: "20.1"}
+        confidence: PARTIAL
+        rationale: ATT&CK describes use of valid accounts; this internal vector narrows the concern to privileged or service identities in AI infrastructure.
+        source_basis: [{source_id: mitre_attack, reference_id: T1078, title: Valid Accounts, source_version: "20.1"}]
+      - target: {source_id: mitre_atlas, reference_id: AML.T0012, title: Valid Accounts, source_version: "2026.11"}
+        confidence: PARTIAL
+        rationale: ATLAS records valid-account use as an AI threat technique; it does not by itself assert privilege level or a specific data-centre asset.
+        source_basis: [{source_id: mitre_atlas, reference_id: AML.T0012, title: Valid Accounts, source_version: "2026.11"}]
+      - target: {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Exploitation of exposed credentials}
+        confidence: PARTIAL
+        rationale: RAND names exposed-credential exploitation as a model-weight attack vector; the internal entry scopes this to identities with relevant infrastructure access.
+        source_basis: [{source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Exploitation of exposed credentials}]
+    control_mappings:
+      - {target: {source_id: nist_sp800_53, reference_id: ac-2, section_id: ac, title: Account Management, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Account lifecycle and review are relevant safeguards for the identities in scope; the control does not guarantee prevention of credential misuse.", source_basis: [{source_id: nist_sp800_53, reference_id: ac-2, section_id: ac, title: Account Management, source_version: "5.2.0"}]}
+      - {target: {source_id: nist_sp800_53, reference_id: ac-6, section_id: ac, title: Least Privilege, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Least privilege reduces the impact of misuse but is not an assertion that a compromised identity will be detected.", source_basis: [{source_id: nist_sp800_53, reference_id: ac-6, section_id: ac, title: Least Privilege, source_version: "5.2.0"}]}
+      - {target: {source_id: sl5, source_version: "0.1.4", reference_id: ac-2, section_id: ac, title: Account Management}, confidence: PARTIAL, rationale: "SL5 selects this account-management control; this relationship is an analyst association, not proof that a facility implements it.", source_basis: [{source_id: sl5, source_version: "0.1.4", reference_id: ac-2, section_id: ac, title: Account Management}]}
 
+  - internal_id: AIDC-NET-001
+    external_references:
+      - target: {source_id: mitre_attack, reference_id: T1190, title: Exploit Public-Facing Application, source_version: "20.1"}
+        confidence: PARTIAL
+        rationale: The ATT&CK technique concerns exploitation of a public-facing application; this vector also covers weak isolation of reachable internal services, so the scope is broader.
+        source_basis: [{source_id: mitre_attack, reference_id: T1190, title: Exploit Public-Facing Application, source_version: "20.1"}]
+      - target: {source_id: mitre_atlas, reference_id: AML.T0122, title: Exploitation of Remote Services, source_version: "2026.11"}
+        confidence: PARTIAL
+        rationale: ATLAS describes exploitation of remote services in AI environments; it does not define the specific segmentation failure in this internal vector.
+        source_basis: [{source_id: mitre_atlas, reference_id: AML.T0122, title: Exploitation of Remote Services, source_version: "2026.11"}]
+    control_mappings:
+      - {target: {source_id: nist_sp800_53, reference_id: sc-7, section_id: sc, title: Boundary Protection, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Boundary protection is relevant to service reachability and trust-zone separation; the mapping does not certify a network design.", source_basis: [{source_id: nist_sp800_53, reference_id: sc-7, section_id: sc, title: Boundary Protection, source_version: "5.2.0"}]}
+      - {target: {source_id: sl5, source_version: "0.1.4", reference_id: sc-7, section_id: sc, title: Boundary Protection}, confidence: PARTIAL, rationale: "SL5 selects boundary protection; applicability to a specific service path must be assessed from facility evidence.", source_basis: [{source_id: sl5, source_version: "0.1.4", reference_id: sc-7, section_id: sc, title: Boundary Protection}]}
+
+  - internal_id: AIDC-MODEL-001
+    external_references:
+      - target: {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Model extraction}
+        confidence: DIRECT
+        rationale: RAND's section 5.1 vector is explicitly titled Model extraction; the internal vector uses that source concept for protected model artifacts without claiming that all extraction methods are storage theft.
+        source_basis: [{source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Model extraction}]
+      - target: {source_id: mitre_atlas, reference_id: AML.T0044, title: Full AI Model Access, source_version: "2026.11"}
+        confidence: PARTIAL
+        rationale: ATLAS full-model access is relevant to model confidentiality; it is not identical to extraction of stored weights.
+        source_basis: [{source_id: mitre_atlas, reference_id: AML.T0044, title: Full AI Model Access, source_version: "2026.11"}]
+      - target: {source_id: mitre_attack, reference_id: T1530, title: Data from Cloud Storage, source_version: "20.1"}
+        confidence: PARTIAL
+        rationale: ATT&CK covers data collection from cloud storage; applying it to model artifacts depends on where and how those artifacts are stored.
+        source_basis: [{source_id: mitre_attack, reference_id: T1530, title: Data from Cloud Storage, source_version: "20.1"}]
+    control_mappings:
+      - {target: {source_id: nist_sp800_53, reference_id: ac-3, section_id: ac, title: Access Enforcement, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Access enforcement is relevant to restricting model artifact access; the control does not establish model extraction resistance.", source_basis: [{source_id: nist_sp800_53, reference_id: ac-3, section_id: ac, title: Access Enforcement, source_version: "5.2.0"}]}
+      - {target: {source_id: nist_sp800_53, reference_id: sc-28, section_id: sc, title: Protection of Information at Rest, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Protection at rest is relevant when weights are stored as information; it does not address inference-based model extraction by itself.", source_basis: [{source_id: nist_sp800_53, reference_id: sc-28, section_id: sc, title: Protection of Information at Rest, source_version: "5.2.0"}]}
+      - {target: {source_id: sl5, source_version: "0.1.4", reference_id: sc-28, section_id: sc, title: Protection of Information at Rest}, confidence: PARTIAL, rationale: "SL5 selects information-at-rest protection; implementation and coverage of model artifacts require separate evidence.", source_basis: [{source_id: sl5, source_version: "0.1.4", reference_id: sc-28, section_id: sc, title: Protection of Information at Rest}]}
+
+  - internal_id: AIDC-DATA-001
+    external_references:
+      - target: {source_id: mitre_attack, reference_id: T1530, title: Data from Cloud Storage, source_version: "20.1"}
+        confidence: PARTIAL
+        rationale: The technique describes collection from cloud storage; the internal vector includes other repositories and AI data types as well.
+        source_basis: [{source_id: mitre_attack, reference_id: T1530, title: Data from Cloud Storage, source_version: "20.1"}]
+      - target: {source_id: mitre_atlas, reference_id: AML.T0036, title: Data from Information Repositories, source_version: "2026.11"}
+        confidence: PARTIAL
+        rationale: This ATLAS technique concerns repository data collection in AI contexts; the local asset and authorization conditions remain facility-specific.
+        source_basis: [{source_id: mitre_atlas, reference_id: AML.T0036, title: Data from Information Repositories, source_version: "2026.11"}]
+      - target: {source_id: mitre_attack, reference_id: T1213, title: Data from Information Repositories, source_version: "20.1"}
+        confidence: PARTIAL
+        rationale: ATT&CK describes collection from information repositories; it is a contextual reference, not an assertion that a particular repository is exposed.
+        source_basis: [{source_id: mitre_attack, reference_id: T1213, title: Data from Information Repositories, source_version: "20.1"}]
+    control_mappings:
+      - {target: {source_id: nist_sp800_53, reference_id: ac-4, section_id: ac, title: Information Flow Enforcement, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Information-flow enforcement is relevant to controlling transfers between repositories and trust zones; effectiveness requires local evidence.", source_basis: [{source_id: nist_sp800_53, reference_id: ac-4, section_id: ac, title: Information Flow Enforcement, source_version: "5.2.0"}]}
+      - {target: {source_id: nist_sp800_53, reference_id: sc-28, section_id: sc, title: Protection of Information at Rest, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Protection at rest applies to stored information but does not prevent an authorized or compromised reader from exporting it.", source_basis: [{source_id: nist_sp800_53, reference_id: sc-28, section_id: sc, title: Protection of Information at Rest, source_version: "5.2.0"}]}
+      - {target: {source_id: sl5, source_version: "0.1.4", reference_id: ac-3, section_id: ac, title: Access Enforcement}, confidence: PARTIAL, rationale: "SL5 selects access enforcement; the mapping identifies a relevant defensive control, not a verified implementation.", source_basis: [{source_id: sl5, source_version: "0.1.4", reference_id: ac-3, section_id: ac, title: Access Enforcement}]}
+
+  - internal_id: AIDC-PHYS-001
+    external_references:
+      - target: {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Direct physical access to sensitive systems}
+        confidence: DIRECT
+        rationale: RAND explicitly lists direct physical access to sensitive systems as a vector; this entry scopes it to facility systems and media.
+        source_basis: [{source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Direct physical access to sensitive systems}]
+      - target: {source_id: mitre_atlas, reference_id: AML.T0041, title: Physical Environment Access, source_version: "2026.11"}
+        confidence: PARTIAL
+        rationale: ATLAS identifies physical-environment access for AI systems; it does not specify a facility's access-control failure mode.
+        source_basis: [{source_id: mitre_atlas, reference_id: AML.T0041, title: Physical Environment Access, source_version: "2026.11"}]
+    control_mappings:
+      - {target: {source_id: nist_sp800_53, reference_id: pe-3, section_id: pe, title: Physical Access Control, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "This control is relevant to restricting physical access; its presence in a catalog is not evidence of facility implementation.", source_basis: [{source_id: nist_sp800_53, reference_id: pe-3, section_id: pe, title: Physical Access Control, source_version: "5.2.0"}]}
+      - {target: {source_id: nist_sp800_53, reference_id: pe-6, section_id: pe, title: Monitoring Physical Access, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Physical-access monitoring can provide evidence of access events but does not itself prevent entry.", source_basis: [{source_id: nist_sp800_53, reference_id: pe-6, section_id: pe, title: Monitoring Physical Access, source_version: "5.2.0"}]}
+      - {target: {source_id: sl5, source_version: "0.1.4", reference_id: pe-3, section_id: pe, title: Physical Access Control}, confidence: PARTIAL, rationale: "SL5 selects physical access control; this mapping is a source-linked recommendation, not a facility assurance claim.", source_basis: [{source_id: sl5, source_version: "0.1.4", reference_id: pe-3, section_id: pe, title: Physical Access Control}]}
+
+  - internal_id: AIDC-PERS-001
+    external_references:
+      - target: {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Bribes and cooperation}
+        confidence: PARTIAL
+        rationale: RAND identifies bribery and cooperation as human-intelligence vectors; applicability depends on personnel access and the assessed scenario.
+        source_basis: [{source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Bribes and cooperation}]
+      - target: {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Candidate placement}
+        confidence: PARTIAL
+        rationale: RAND lists candidate placement as a human-intelligence vector; the internal entry treats it as one possible personnel-access pathway, not an assumed event.
+        source_basis: [{source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Candidate placement}]
+      - target: {source_id: mitre_attack, reference_id: T1078, title: Valid Accounts, source_version: "20.1"}
+        confidence: INFERRED
+        rationale: Use of valid accounts can be a mechanism for personnel misuse, but ATT&CK does not assert coercion, recruitment, or insider intent.
+        source_basis: [{source_id: mitre_attack, reference_id: T1078, title: Valid Accounts, source_version: "20.1"}]
+    control_mappings:
+      - {target: {source_id: nist_sp800_53, reference_id: pm-12, section_id: pm, title: Insider Threat Program, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "This control concerns an insider-threat program; it does not establish that a specific person is malicious or that a program is effective.", source_basis: [{source_id: nist_sp800_53, reference_id: pm-12, section_id: pm, title: Insider Threat Program, source_version: "5.2.0"}]}
+      - {target: {source_id: nist_sp800_53, reference_id: ps-3, section_id: ps, title: Personnel Screening, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Personnel screening is one relevant workforce safeguard; it cannot eliminate coercion or misuse by authorized staff.", source_basis: [{source_id: nist_sp800_53, reference_id: ps-3, section_id: ps, title: Personnel Screening, source_version: "5.2.0"}]}
+      - {target: {source_id: sl5, source_version: "0.1.4", reference_id: ps-3, section_id: ps, title: Personnel Screening}, confidence: PARTIAL, rationale: "SL5 selects personnel screening; this is not a claim that screening has occurred or meets a particular risk level.", source_basis: [{source_id: sl5, source_version: "0.1.4", reference_id: ps-3, section_id: ps, title: Personnel Screening}]}
+
+  - internal_id: AIDC-SOFT-001
+    external_references:
+      - target: {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Discovering existing vulnerabilities in the ML stack}
+        confidence: DIRECT
+        rationale: RAND explicitly identifies discovery of vulnerabilities in the ML stack; this entry includes software and automated artifact-processing components in that stack.
+        source_basis: [{source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Discovering existing vulnerabilities in the ML stack}]
+      - target: {source_id: mitre_atlas, reference_id: AML.T0119, title: Exploit Automated Artifact Processing Pipeline, source_version: "2026.11"}
+        confidence: PARTIAL
+        rationale: ATLAS specifically covers an automated artifact-processing pipeline; it is narrower than all software and deployment weaknesses in this vector.
+        source_basis: [{source_id: mitre_atlas, reference_id: AML.T0119, title: Exploit Automated Artifact Processing Pipeline, source_version: "2026.11"}]
+    control_mappings:
+      - {target: {source_id: nist_sp800_53, reference_id: sa-11, section_id: sa, title: Developer Testing and Evaluation, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Developer testing is relevant to finding software weaknesses; the control title alone does not establish coverage of every deployed component.", source_basis: [{source_id: nist_sp800_53, reference_id: sa-11, section_id: sa, title: Developer Testing and Evaluation, source_version: "5.2.0"}]}
+      - {target: {source_id: nist_sp800_53, reference_id: si-7, section_id: si, title: "Software, Firmware, and Information Integrity", source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Integrity safeguards are relevant to unauthorized artifact modification; they do not alone address exploitation of vulnerable software.", source_basis: [{source_id: nist_sp800_53, reference_id: si-7, section_id: si, title: "Software, Firmware, and Information Integrity", source_version: "5.2.0"}]}
+      - {target: {source_id: sl5, source_version: "0.1.4", reference_id: sa-11, section_id: sa, title: Developer Testing and Evaluation}, confidence: PARTIAL, rationale: "SL5 selects developer testing; its mapping is a recommendation link, not evidence that testing is performed.", source_basis: [{source_id: sl5, source_version: "0.1.4", reference_id: sa-11, section_id: sa, title: Developer Testing and Evaluation}]}
+
+  - internal_id: AIDC-SUPPLY-001
+    external_references:
+      - target: {source_id: mitre_attack, reference_id: T1195.003, title: Compromise Hardware Supply Chain, source_version: "20.1"}
+        confidence: DIRECT
+        rationale: ATT&CK explicitly describes compromise of a hardware supply chain; the internal vector scopes this to components, firmware, and equipment used by AI infrastructure.
+        source_basis: [{source_id: mitre_attack, reference_id: T1195.003, title: Compromise Hardware Supply Chain, source_version: "20.1"}]
+      - target: {source_id: mitre_atlas, reference_id: AML.T0017.004, title: Hardware Trojans, source_version: "2026.11"}
+        confidence: PARTIAL
+        rationale: ATLAS hardware trojans are one possible supply-chain outcome; not every supply-chain compromise involves a trojan.
+        source_basis: [{source_id: mitre_atlas, reference_id: AML.T0017.004, title: Hardware Trojans, source_version: "2026.11"}]
+      - target: {source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Services and equipment the organization uses}
+        confidence: PARTIAL
+        rationale: RAND's vector concerns services and equipment used by an organization; this internal entry narrows it to hardware and related acquisition or maintenance channels.
+        source_basis: [{source_id: rand_securing_ai_model_weights, section_id: "5.1", title: Services and equipment the organization uses}]
+    control_mappings:
+      - {target: {source_id: nist_sp800_53, reference_id: sr-3, section_id: sr, title: Supply Chain Controls and Processes, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Supply-chain process controls are relevant to managing component risk; effectiveness depends on the implemented process and supplier evidence.", source_basis: [{source_id: nist_sp800_53, reference_id: sr-3, section_id: sr, title: Supply Chain Controls and Processes, source_version: "5.2.0"}]}
+      - {target: {source_id: nist_sp800_53, reference_id: sr-11, section_id: sr, title: Component Authenticity, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Component authenticity is relevant to detecting substitution or counterfeit components; it does not prove a component is free of malicious design.", source_basis: [{source_id: nist_sp800_53, reference_id: sr-11, section_id: sr, title: Component Authenticity, source_version: "5.2.0"}]}
+      - {target: {source_id: sl5, source_version: "0.1.4", reference_id: sr-3, section_id: sr, title: Supply Chain Controls and Processes}, confidence: PARTIAL, rationale: "SL5 selects supply-chain controls and processes; application to a specific supplier requires review of the relevant evidence.", source_basis: [{source_id: sl5, source_version: "0.1.4", reference_id: sr-3, section_id: sr, title: Supply Chain Controls and Processes}]}
+
+  - internal_id: AIDC-GOV-001
+    external_references:
+      - target: {source_id: mitre_attack, reference_id: T1562.008, title: Disable or Modify Cloud Logs, source_version: "20.1"}
+        confidence: PARTIAL
+        rationale: ATT&CK describes disabling or modifying cloud logs; the internal vector also covers suppression, integrity loss, and unavailable telemetry in other system types.
+        source_basis: [{source_id: mitre_attack, reference_id: T1562.008, title: Disable or Modify Cloud Logs, source_version: "20.1"}]
+      - target: {source_id: mitre_atlas, reference_id: AML.T0107, title: Exploitation for Defense Evasion, source_version: "2026.11"}
+        confidence: PARTIAL
+        rationale: ATLAS defense-evasion exploitation may affect detection but is broader than audit or telemetry impairment; it is contextual, not an equivalent technique.
+        source_basis: [{source_id: mitre_atlas, reference_id: AML.T0107, title: Exploitation for Defense Evasion, source_version: "2026.11"}]
+    control_mappings:
+      - {target: {source_id: nist_sp800_53, reference_id: au-9, section_id: au, title: Protection of Audit Information, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "Protecting audit information is directly relevant to tampering and unauthorized changes; it does not ensure event coverage or successful monitoring.", source_basis: [{source_id: nist_sp800_53, reference_id: au-9, section_id: au, title: Protection of Audit Information, source_version: "5.2.0"}]}
+      - {target: {source_id: nist_sp800_53, reference_id: si-4, section_id: si, title: System Monitoring, source_version: "5.2.0"}, confidence: PARTIAL, rationale: "System monitoring is relevant to detecting telemetry impairment; the control reference alone does not show that monitoring is deployed or effective.", source_basis: [{source_id: nist_sp800_53, reference_id: si-4, section_id: si, title: System Monitoring, source_version: "5.2.0"}]}
+      - {target: {source_id: sl5, source_version: "0.1.4", reference_id: si-4, section_id: si, title: System Monitoring}, confidence: PARTIAL, rationale: "SL5 selects system monitoring; implementation, event coverage, and alert response must be verified independently.", source_basis: [{source_id: sl5, source_version: "0.1.4", reference_id: si-4, section_id: si, title: System Monitoring}]}

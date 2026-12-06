@@ -1,6 +1,8 @@
-# Miniature AI data centre security testbed
+# AI-DC Sentinel research repository
 
-A disposable local AI safety research environment with Keycloak JWT authentication, private versioned MinIO storage, a synthetic ONNX classifier, PostgreSQL metadata, training worker, audit collector and Prometheus. No offensive agent or exploit tooling is included.
+This repository contains two related but distinct research components: a disposable AI data-centre software security testbed, and the AI-DC Sentinel threat-modelling datasets and evaluation scaffold. It also contains an experimental symbolic attack-path planning harness. The attack-path harness does not execute exploits and is not yet an evaluated LLM system.
+
+The local testbed uses Keycloak JWT authentication, private versioned MinIO storage, a synthetic ONNX classifier, PostgreSQL metadata, a training worker, an audit collector and Prometheus. No offensive agent or exploit tooling is included.
 
 Requires Docker Engine with Compose v2 (the `docker-compose` standalone binary also works), Internet access for initial image/package installation, port 8080 free, and a Docker VM with at least 4 GiB RAM. Python 3.11–3.13 is supported for host unit tests; containers use Python 3.12. The budget for long-running services is 3.0 GiB, excluding Docker VM overhead, initializers and the test runner. Actual memory results are recorded separately in [validation](docs/VALIDATION.md).
 
@@ -37,15 +39,17 @@ Read the [implementation plan](docs/IMPLEMENTATION_PLAN.md), [architecture and t
 Use only this isolated synthetic environment. It uses development HTTP, publicly documented passwords and Keycloak development mode. It does not validate real data centre, physical, personnel, supplier or production security controls.
 
 
-The [D1–D4 research seed datasets](datasets/README.md) contain 12 facility cases, 13 threats, 156 authored expected assessments and four public adversary capability profiles, linked to SL5, RAND, MITRE ATT&CK/ATLAS, NIST and Threagile. Run `make datasets-check` to validate them or `make datasets-export` to separate evaluation inputs from held-out answers. These are reviewable seed data, not expert-adjudicated ground truth or a claim of SL5 compliance.
+The [D1–D4 research seed datasets](datasets/README.md) contain 12 facility cases, 13 threats, 156 authored expected assessments and four public adversary capability profiles, linked to SL5, RAND, MITRE ATT&CK/ATLAS, NIST and Threagile. They are reviewable seed data, not expert-adjudicated ground truth or a claim of SL5 compliance. Run `make datasets-check` to validate them or `make datasets-export` to separate evaluation inputs from held-out answers.
 
 ## AI-DC Sentinel architecture scaffold
 
 This repository is the research foundation for **Adversary-Informed AI Data Centre Threat Modelling**. The architecture, module responsibilities, ownership boundaries, safety limits and dataset versioning rules are documented in [docs/architecture/architecture.md](docs/architecture/architecture.md).
 
-The scaffold provides typed Pydantic records, YAML and JSONL readers, validated configuration, deterministic seed setup, JSON structured logging, and pytest configuration. `src/data/` contains shared primitives; `src/taxonomy/`, `src/generator/`, `src/verifier/`, `src/retrieval/`, `src/models/`, `src/evaluation/` and `src/experiments/` define future module boundaries. Training for the research scaffold is not implemented; the local testbed has its own synthetic model training worker.
+The scaffold provides typed Pydantic records, YAML and JSONL readers, validated configuration, deterministic seed setup, and JSON structured logging. `src/knowledge_base/` ingests the six configured public sources; `src/taxonomy/` validates the source-linked taxonomy; `src/retrieval/` provides offline lexical retrieval; `src/verifier/` includes evidence checks and a deterministic, source-backed applicability engine; `src/evaluation/` and `src/experiments/` provide scoring and a deterministic lab-evidence pipeline. `src/generator/` generates reproducible synthetic AIDCSB FacilityManifest records; `src/models/` does not yet implement the intended LLM reasoning system. The local testbed's small synthetic ONNX model is separate from that research model and is not used to claim threat-modelling performance.
 
-Taxonomy and applicability files start empty on purpose. Populate them only with source-backed entries and provenance; do not invent security-control IDs, threat IDs or framework mappings. Dataset release and provenance conventions are in the architecture document.
+Evaluate generated facilities with `python -m src.verifier.applicability_cli`. Rules and their source/control provenance are in `rules/applicability_rules.yaml`; results use `APPLICABLE`, `NOT_APPLICABLE` or `UNKNOWN` and do not use an LLM to create labels.
+
+The taxonomy files define an initial unified set of internal threat categories and source-linked control/reference mappings. Validate them with `python -m src.taxonomy.cli`; mapping rationales and confidence values are analyst judgments, not official cross-framework mappings. The applicability and simulation rule files are likewise analyst authored. Dataset release and provenance conventions are in the architecture document.
 
 Install development dependencies with `python -m pip install -e '.[dev,pdf]'`. Run offline unit and ingestion checks with `pytest`; Docker integration checks run separately with `make test`.
 
@@ -62,3 +66,18 @@ evaluation inputs and private reference outcomes. No invented seed records are u
 See [pipeline commands and interpretation](simulations/PIPELINE.md) and
 [simulation evidence](simulations/README.md). External predictions can be evaluated
 with `python -m src.evaluation.cli`; without predictions, no accuracy is claimed.
+
+## Symbolic attack-path planning prototype
+
+The separate [`attackpath/`](attackpath/README.md) prototype models small incident
+graphs as symbolic actions, preconditions, effects and controls. Its verifiable
+reward and disjoint synthetic data splits support future planning/RLVR experiments.
+The committed data and tests validate the symbolic harness; no policy has been
+trained, and the results do not establish real infrastructure attack success or
+AI-DC Sentinel threat-modelling performance. Follow `attackpath/TRAINING.md` for
+its commands and split/data interpretation.
+## Model inference pipeline
+
+The model interface in `src/models/` accepts the existing `FacilityManifest` and returns a validated `AnalysisResponse`. The local Hugging Face provider is lazy-loaded, uses one model at a time, defaults to local-only model files, and records token, latency, and available CUDA memory metrics. The offline mock provider is available for pipeline integration without a GPU. This milestone implements inference only; it does not train models, retrieve knowledge-base evidence, or independently verify model claims.
+
+Install the optional Colab/local inference dependencies with `pip install -e ".[model]"`. Select the model ID in `configs/model.yaml`; candidate IDs include `Qwen/Qwen3-8B`, `meta-llama/Llama-3.1-8B-Instruct`, and `fdtn-ai/Foundation-Sec-8B-Instruct`. Qwen is the default. `local_files_only: true` prevents implicit downloads; download/cache model files explicitly first. For gated models, configure Hugging Face access through the environment and accept the model terms. Run `threatmodelIntelligence.ipynb` sequentially in Colab and call `unload_model()` when finished to release the CUDA allocation.
