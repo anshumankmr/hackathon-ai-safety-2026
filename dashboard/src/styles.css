@@ -68,16 +68,39 @@ h1 { margin: 0 0 8px; font-size: 1.8rem; }
 
 .threat h2 { margin: 0 0 8px; font-size: 1.05rem; }
 
-.corrected {
+.corrected, .attack-changed {
   margin-left: 8px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: #e67e22;
   color: white;
   font-size: 0.75rem;
   font-weight: 600;
   vertical-align: middle;
 }
+
+.corrected { background: #e67e22; }
+
+.attack-changed { background: #6c3483; }
+
+.sample-banner {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 10px;
+  background: #f5b041;
+  color: #1c2833;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+.injected-note {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: #fef9e7;
+  border: 1px solid #f9e79f;
+  border-radius: 8px;
+}
+
+.injected-note p { margin: 8px 0 0; white-space: pre-wrap; }
 
 .verdicts { margin: 0 0 8px; }
 

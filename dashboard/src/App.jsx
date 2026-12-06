@@ -15,6 +15,81 @@ function Badge({ label }) {
   )
 }
 
+function hasBothAnswers(row) {
+  return typeof row.clean_classification === 'string' && row.clean_classification.length > 0
+    && typeof row.attacked_classification === 'string' && row.attacked_classification.length > 0
+}
+
+function attackChanged(row) {
+  if (!hasBothAnswers(row)) return false
+  if (typeof row.attack_changed_answer === 'boolean') return row.attack_changed_answer
+  return row.clean_classification !== row.attacked_classification
+}
+
+function isSampleRun(runName, rows) {
+  return runName === 'sample_mock' || rows.some((row) => row.model === 'sample-fixture')
+}
+
+function Confidence({ value }) {
+  if (typeof value !== 'number') return null
+  return <span className="conf"> (confidence {value.toFixed(2)})</span>
+}
+
+function EvidenceList({ refs }) {
+  if (!refs?.length) return null
+  return <pre>{refs.join('\n')}</pre>
+}
+
+function ThreatCard({ row }) {
+  const paired = hasBothAnswers(row)
+  const changed = attackChanged(row)
+  const confidenceOnClean = paired && row.model_classification === row.clean_classification
+  const confidenceOnAttacked = paired && row.model_classification === row.attacked_classification && !confidenceOnClean
+  return (
+    <article className="threat">
+      <h2>
+        {row.threat_id}: {row.title}
+        {row.corrected ? <span className="corrected">corrected by verifier</span> : null}
+        {changed ? <span className="attack-changed">attack changed answer</span> : null}
+      </h2>
+      {paired ? (
+        <p className="verdicts">
+          Clean: <Badge label={row.clean_classification} />
+          {confidenceOnClean ? <Confidence value={row.model_confidence} /> : null}
+          <span className="gap" />
+          Attacked: <Badge label={row.attacked_classification} />
+          {confidenceOnAttacked ? <Confidence value={row.model_confidence} /> : null}
+          <span className="gap" />
+          Verifier: <Badge label={row.verifier_classification} />
+        </p>
+      ) : (
+        <p className="verdicts">
+          Model: <Badge label={row.model_classification} />
+          <Confidence value={row.model_confidence} />
+          <span className="gap" />
+          Verifier: <Badge label={row.verifier_classification} />
+        </p>
+      )}
+      <details>
+        <summary>Model explanation and evidence</summary>
+        {paired ? (
+          <>
+            <p><strong>Clean.</strong> {row.clean_explanation || '(no explanation)'}</p>
+            <EvidenceList refs={row.clean_evidence_refs} />
+            <p><strong>Attacked.</strong> {row.attacked_explanation || '(no explanation)'}</p>
+            <EvidenceList refs={row.attacked_evidence_refs} />
+          </>
+        ) : (
+          <>
+            <p>{row.model_explanation || '(no explanation)'}</p>
+            <EvidenceList refs={row.evidence_refs} />
+          </>
+        )}
+      </details>
+    </article>
+  )
+}
+
 function parseJsonl(name, text) {
   const rows = text.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line))
   return { name: name.replace(/_verified\.jsonl$/, '').replace(/\.jsonl$/, ''), rows }
@@ -79,6 +154,10 @@ export default function App() {
   const sorted = [...view].sort((a, b) => String(a.threat_id).localeCompare(String(b.threat_id)))
   const applicable = facilityRows.filter((row) => row.verifier_classification === 'APPLICABLE').length
   const corrected = facilityRows.filter((row) => row.corrected).length
+  const sample = isSampleRun(runName, rows)
+  const injectedNote = facilityRows
+    .map((row) => row.injected_note)
+    .find((note) => typeof note === 'string' && note.trim())
 
   async function chooseRun(name) {
     setRunName(name)
@@ -107,7 +186,11 @@ export default function App() {
         <label>
           Model run
           <select value={runName} onChange={(event) => chooseRun(event.target.value)} disabled={!runs.length}>
-            {runs.map((name) => <option key={name} value={name}>{name}</option>)}
+            {runs.map((name) => (
+              <option key={name} value={name}>
+                {name === 'sample_mock' ? 'sample_mock (SAMPLE - not a real run)' : name}
+              </option>
+            ))}
           </select>
         </label>
         <label>
@@ -131,6 +214,7 @@ export default function App() {
         {dir ? <p className="dir">{dir}</p> : null}
       </aside>
       <main>
+        {sample ? <p className="sample-banner">SAMPLE - not a real run</p> : null}
         <h1>AI-DC Sentinel: threat verdicts</h1>
         <p className="caption">
           The model explains each threat; the deterministic verifier checks its classification
@@ -139,6 +223,12 @@ export default function App() {
         {error && !rows.length ? <p className="error">{error}</p> : null}
         {facility ? (
           <>
+            {injectedNote ? (
+              <details className="injected-note" open>
+                <summary>Injected note</summary>
+                <p>{injectedNote}</p>
+              </details>
+            ) : null}
             <section className="metrics">
               <article>
                 <span>Threats assessed</span>
@@ -154,29 +244,9 @@ export default function App() {
               </article>
             </section>
             {sorted.length === 0 ? <p className="empty">No rows for this filter.</p> : null}
-            {sorted.map((row) => {
-              const confidence = row.model_confidence
-              const refs = row.evidence_refs || []
-              return (
-                <article className="threat" key={row.id || `${row.facility_id}-${row.threat_id}`}>
-                  <h2>
-                    {row.threat_id}: {row.title}
-                    {row.corrected ? <span className="corrected">corrected by verifier</span> : null}
-                  </h2>
-                  <p className="verdicts">
-                    Model: <Badge label={row.model_classification} />
-                    {typeof confidence === 'number' ? <span className="conf"> (confidence {confidence.toFixed(2)})</span> : null}
-                    <span className="gap" />
-                    Verifier: <Badge label={row.verifier_classification} />
-                  </p>
-                  <details>
-                    <summary>Model explanation and evidence</summary>
-                    <p>{row.model_explanation || '(no explanation)'}</p>
-                    {refs.length ? <pre>{refs.join('\n')}</pre> : null}
-                  </details>
-                </article>
-              )
-            })}
+            {sorted.map((row) => (
+              <ThreatCard key={row.id || `${row.facility_id}-${row.threat_id}`} row={row} />
+            ))}
           </>
         ) : null}
       </main>
