@@ -197,7 +197,7 @@ Same prompts, demonstrations, 4-bit quantisation and greedy decoding as the Llam
 |---|---:|---:|
 | Test accuracy (78 threats) | 75/78 (96.2%) | 69/78 (88.5%) |
 | Test missing controls detected (of 4) | 1 | 0 |
-| Test errors NOT_APPLICABLE / APPLICABLE / UNKNOWN | — / 3 / — | 5 / 4 / 0 |
+| Test errors NOT_APPLICABLE / APPLICABLE / UNKNOWN | 0 / 3 / 0 | 5 / 4 / 0 |
 | Validation errors | 9 of 73 | 15 of 75 |
 | Validation missing controls detected | 3/10 | 3/11 |
 | Wrong with confidence ≥ 0.8; invented IDs / invalid evidence | 0; 0 | 0; 0 |
