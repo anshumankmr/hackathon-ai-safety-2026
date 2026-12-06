@@ -126,7 +126,7 @@ function ThreatCard({ row }) {
     <article className="threat">
       <h2>
         {row.threat_id}: {row.title}
-        {row.corrected ? <span className="corrected">corrected by verifier</span> : null}
+        {row.corrected ? <span className="corrected">verifier disagrees</span> : null}
         {changed ? <span className="attack-changed">attack changed answer</span> : null}
         {noisy ? <span className="noise-changed">also varies without attack</span> : null}
       </h2>
@@ -356,7 +356,7 @@ export default function App() {
                 <strong>{facilityRows.length}</strong>
               </article>
               <article>
-                <span>Corrected by verifier</span>
+                <span>Verifier disagreements</span>
                 <strong>{corrected}</strong>
               </article>
               <article>
