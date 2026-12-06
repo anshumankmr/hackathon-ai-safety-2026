@@ -7,7 +7,8 @@ ground_truth_dataset: datasets/d3_ground_truth.jsonl
 facility_split: test
 seed: 42
 result_dir: results/baseline/few_shot
-generation_from_model_config: true
 number_of_examples: 3
 example_split: train
 example_selector_seed: 42
+generation:
+  max_new_tokens: 4096

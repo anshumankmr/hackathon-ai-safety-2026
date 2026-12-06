@@ -7,4 +7,5 @@ ground_truth_dataset: datasets/d3_ground_truth.jsonl
 facility_split: test
 seed: 42
 result_dir: results/baseline/zero_shot
-generation_from_model_config: true
+generation:
+  max_new_tokens: 4096

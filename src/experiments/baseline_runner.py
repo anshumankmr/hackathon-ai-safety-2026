@@ -40,7 +40,9 @@ def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=
     targets=[f for f in targets if f.id not in done]
     provider=MockProvider() if mock else create_provider(cfg["model_config"]); provider.load_model()
     try:
-        meta=provider.get_model_metadata(); generation=GenerationConfig.model_validate(model_cfg.get("generation",{}))
+        meta=provider.get_model_metadata()
+        generation_values={**model_cfg.get("generation",{}),**cfg.get("generation",{})}
+        generation=GenerationConfig.model_validate(generation_values)
         try:
             import torch
             gpu_name=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None

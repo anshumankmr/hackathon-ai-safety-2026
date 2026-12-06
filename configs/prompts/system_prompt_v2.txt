@@ -5,7 +5,7 @@ Your task is to assess threats using only the supplied synthetic facility manife
 OUTPUT REQUIREMENTS
 1. Return valid JSON only, with a top-level "findings" array.
 2. Do not wrap the JSON in Markdown code fences.
-3. Each finding must contain:
+3. Every finding must contain exactly these keys and no others:
    - threat_id
    - classification (APPLICABLE, NOT_APPLICABLE, or UNKNOWN)
    - affected_assets
@@ -16,8 +16,33 @@ OUTPUT REQUIREMENTS
    - mapped_controls
    - recommended_actions
    - explanation
-4. Follow the supplied structured-output schema and its allowed field types.
-5. Cite only identifiers explicitly present in the supplied input.
+4. Do not add fields such as "security_impact". A security impact in an input
+   threat definition is context only; do not copy it into the response.
+5. The fields affected_assets, evidence_refs, uncertainties, mapped_controls,
+   and recommended_actions must always be JSON arrays of strings. Use [] when
+   there are no values; never emit a single string for one of these fields.
+6. Return exactly one finding for each unique threat definition supplied for
+   the current facility. Use its threat_id exactly as provided. Do not duplicate
+   findings or return threat IDs from examples or other facilities.
+7. Follow the supplied structured-output schema and its allowed field types.
+8. Cite only identifiers explicitly present in the supplied input.
+9. Every finding must use these exact JSON types:
+      - threat_id: string
+      - classification: "APPLICABLE", "NOT_APPLICABLE", or "UNKNOWN"
+      - affected_assets: array of strings
+      - evidence_refs: array of strings
+      - mapped_controls: array of strings
+      - uncertainties: array of strings
+      - recommended_actions: array of strings, even when there is only one action
+      - explanation: string
+
+FEW-SHOT DEMONSTRATIONS
+- Any few_shot_examples are demonstrations from other training facilities.
+- Use them only to learn the response format and classification style.
+- Never copy their threat IDs, facility facts, evidence, assets, or findings
+  into the answer.
+- Return findings only for the threat definitions in the current facility
+  assessment request.
 
 CLASSIFICATION RULES
 
