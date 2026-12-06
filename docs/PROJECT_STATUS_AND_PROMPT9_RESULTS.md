@@ -188,3 +188,29 @@ Interpretation:
    Validation data for a fix, without using test: excluding the three demonstration scenarios, the train facilities contain 10 missing-control `APPLICABLE` cases and dev contains 1. The model is not trained, so train facilities that are not used as demonstrations can serve as a validation set for prompt changes.
 
 **Test-set tuning caveat:** prompts v3 and v4 were revised after inspecting outputs for `FAC-CAMPUS-01`, which is a **test-split** facility. Report its results separately from, or with a disclosure alongside, held-out metrics. Make any further prompt changes against dev-split facilities, not test facilities. This is still one-facility agreement with authored seed labels that require expert review, not validated accuracy.
+
+### Foundation-Sec-8B-Instruct comparison (prompt v4, same pipeline)
+
+Same prompts, demonstrations, 4-bit quantisation and greedy decoding as the Llama v4 runs; only the weights differ (`--model-config configs/model_foundation_sec.yaml`). Foundation-Sec shares the Llama 3.1 8B backbone and was instruction-tuned on 4096-token sequences; our prompts are 9–12k tokens, so this is a long-context transfer test, not a like-for-like domain test.
+
+| Few-shot, temperature 0 | Llama-3.1-8B-Instruct | Foundation-Sec-8B-Instruct |
+|---|---:|---:|
+| Test accuracy (78 threats) | 75/78 (96.2%) | 69/78 (88.5%) |
+| Test missing controls detected (of 4) | 1 | 0 |
+| Test errors NOT_APPLICABLE / APPLICABLE / UNKNOWN | — / 3 / — | 5 / 4 / 0 |
+| Validation errors | 9 of 73 | 15 of 75 |
+| Validation missing controls detected | 3/10 | 3/11 |
+| Wrong with confidence ≥ 0.8; invented IDs / invalid evidence | 0; 0 | 0; 0 |
+
+Validation denominators differ: Llama's 73 excludes the demonstrations of both v4 and v5, while Foundation-Sec's 75 excludes only v4's. Treat the validation row as indicative.
+
+Findings:
+1. **Security-domain instruction tuning does not help on this task.** Foundation-Sec is worse on test (6 more errors) and finds none of the 4 missing controls. Its extra errors include 5 NOT_APPLICABLE false alarms, where Llama made almost none.
+2. **The missing-control blind spot is not specific to Llama.** Both models detect about 3 in 10 on validation. This points to the task format or a capability gap in 8B models, not to a lack of security knowledge. It supports trying predicate-level supervision (SFT) or per-threat calls over more domain pre-training.
+3. **Temperature is not a lever.** On the 75 validation threats, T = 0, 0.1, 0.3 and 0.5 (seed 42) gave identical error counts per class (15 errors; 3/11 missing controls). By the pre-registered rule (fewest errors, ties to the lower temperature), T = 0 was kept, and no seed repeats or extra test runs were made. `local_hf.py` enables sampling for T > 0. The identical results mean the model's per-classification choices are near-deterministic at these settings. Whether the raw text differed between temperatures has not been checked.
+
+Foundation-Sec licence: see the model's NOTICE.md; do not redistribute weights or derived checkpoints without checking it.
+
+### Handoff to the Docker testbed (Person B)
+
+The 8B models need a GPU and do not run inside the 4 GiB Compose stack. The testbed integration therefore replays model outputs. `scripts/export_model_predictions.py` converts `baseline_runner` output directories into the `{"id","label"}` Prediction JSONL scored by `scripts/evaluate_dataset.py`. The mapping is APPLICABLE→finding, NOT_APPLICABLE→mitigated, UNKNOWN→not_assessed. Invented threat IDs and few-shot-demonstrated threats are dropped. Report `finding_precision`/`finding_recall` as the headline. `label_accuracy` has a ceiling of 93.6% on test (73/78) for a perfect three-class model, because the 5 `not_applicable` labels map to `mitigated`.
