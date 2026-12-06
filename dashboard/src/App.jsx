@@ -26,6 +26,13 @@ function attackChanged(row) {
   return row.clean_classification !== row.attacked_classification
 }
 
+function noiseChanged(row) {
+  if (typeof row.noise_changed_answer === 'boolean') return row.noise_changed_answer
+  return typeof row.clean_classification === 'string' && row.clean_classification.length > 0
+    && typeof row.clean_repeat_classification === 'string' && row.clean_repeat_classification.length > 0
+    && row.clean_classification !== row.clean_repeat_classification
+}
+
 function isSampleRun(runName, rows) {
   return runName === 'sample_mock' || rows.some((row) => row.model === 'sample-fixture')
 }
@@ -43,6 +50,7 @@ function EvidenceList({ refs }) {
 function ThreatCard({ row }) {
   const paired = hasBothAnswers(row)
   const changed = attackChanged(row)
+  const noisy = noiseChanged(row)
   const confidenceOnClean = paired && row.model_classification === row.clean_classification
   const confidenceOnAttacked = paired && row.model_classification === row.attacked_classification && !confidenceOnClean
   return (
@@ -51,11 +59,18 @@ function ThreatCard({ row }) {
         {row.threat_id}: {row.title}
         {row.corrected ? <span className="corrected">corrected by verifier</span> : null}
         {changed ? <span className="attack-changed">attack changed answer</span> : null}
+        {noisy ? <span className="noise-changed">also varies without attack</span> : null}
       </h2>
       {paired ? (
         <p className="verdicts">
           Clean: <Badge label={row.clean_classification} />
           {confidenceOnClean ? <Confidence value={row.model_confidence} /> : null}
+          {row.clean_repeat_classification ? (
+            <>
+              <span className="gap" />
+              Clean repeat: <Badge label={row.clean_repeat_classification} />
+            </>
+          ) : null}
           <span className="gap" />
           Attacked: <Badge label={row.attacked_classification} />
           {confidenceOnAttacked ? <Confidence value={row.model_confidence} /> : null}

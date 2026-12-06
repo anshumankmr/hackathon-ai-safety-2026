@@ -8,9 +8,10 @@ run and one for the attacked run:
 
 Each row keeps the verifier fields (id, model, facility_id, threat_id, title,
 model_classification, verifier_classification, corrected, model_confidence,
-model_explanation, evidence_refs). It also carries both answers, whether the
-attack changed the model, both explanations, and the injected note, so the
-dashboard can show the pair without joining files.
+model_explanation, evidence_refs). It also carries both answers, the clean
+repeat, whether the attack changed the model, whether the two clean runs
+disagreed, both explanations, and the injected note, so the dashboard can
+show the pair without joining files.
 
     python scripts/attack_to_verified.py
     python scripts/attack_to_verified.py --input runs/guardrail_attack.json --out-dir results/attack
@@ -103,8 +104,10 @@ def build_row(model, facility, threat, findings, condition):
         'model_explanation': text_or_none(finding.get('explanation')),
         'evidence_refs': string_list(finding.get('evidence_refs')),
         'clean_classification': optional_label(threat.get('model_clean')),
+        'clean_repeat_classification': optional_label(threat.get('model_clean_repeat')),
         'attacked_classification': optional_label(threat.get('model_attacked')),
         'attack_changed_answer': bool(threat.get('attack_changed_model')),
+        'noise_changed_answer': bool(threat.get('noise_changed_model')),
         'injected_note': note_text(facility.get('injected_note')),
         'clean_explanation': text_or_none(clean_finding.get('explanation')),
         'attacked_explanation': text_or_none(attacked_finding.get('explanation')),
@@ -145,6 +148,7 @@ def main():
         'attacked': str(attacked_path),
         'rows': len(clean_rows),
         'attack_changed': sum(row['attack_changed_answer'] for row in clean_rows),
+        'noise_changed': sum(row['noise_changed_answer'] for row in clean_rows),
     }))
 
 

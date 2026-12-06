@@ -68,7 +68,7 @@ h1 { margin: 0 0 8px; font-size: 1.8rem; }
 
 .threat h2 { margin: 0 0 8px; font-size: 1.05rem; }
 
-.corrected, .attack-changed {
+.corrected, .attack-changed, .noise-changed {
   margin-left: 8px;
   padding: 2px 8px;
   border-radius: 4px;
@@ -81,6 +81,8 @@ h1 { margin: 0 0 8px; font-size: 1.8rem; }
 .corrected { background: #e67e22; }
 
 .attack-changed { background: #6c3483; }
+
+.noise-changed { background: #7f8c8d; }
 
 .sample-banner {
   display: inline-block;
