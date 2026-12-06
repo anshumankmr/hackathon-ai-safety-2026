@@ -1,0 +1,15 @@
+# Same weights as configs/model.yaml, served by OpenRouter at full precision (not 4-bit).
+# Key: OPENROUTER_API_KEY in the environment.
+provider: openrouter
+model:
+  id: meta-llama/llama-3.1-8b-instruct
+  revision: null
+generation:
+  temperature: 0
+  top_p: 1.0
+  max_new_tokens: 1024
+  repetition_penalty: 1.0
+  seed: 42
+runtime:
+  timeout_seconds: 180
+  max_retries: 0

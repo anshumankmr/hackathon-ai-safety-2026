@@ -7,6 +7,9 @@ def create_provider(config_path="configs/model.yaml"):
     cfg=read_yaml(Path(config_path))
     name=cfg.get("provider")
     if name=="mock": return MockProvider()
+    if name=="openrouter":
+        from src.models.providers.openrouter import OpenRouterProvider
+        return OpenRouterProvider(cfg)
     if name=="local_huggingface":
         from src.models.providers.local_hf import LocalHuggingFaceProvider
         return LocalHuggingFaceProvider(cfg)

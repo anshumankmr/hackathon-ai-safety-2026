@@ -1,0 +1,50 @@
+{
+  "experiment_id": "018b3029-f58b-4299-87a3-2e751453f182",
+  "experiment_type": "zero_shot",
+  "created_at": "2026-12-06T22:44:57.313888+00:00",
+  "model": {
+    "model_id": "meta-llama/llama-3.1-8b-instruct",
+    "revision": null,
+    "loaded": true,
+    "served_by": "openrouter",
+    "precision": "provider default (not 4-bit local)"
+  },
+  "model_config_path": "configs/model_openrouter_llama.yaml",
+  "generation_overrides": {},
+  "model_config": {
+    "provider": "openrouter",
+    "model": {
+      "id": "meta-llama/llama-3.1-8b-instruct",
+      "revision": null
+    },
+    "generation": {
+      "temperature": 0,
+      "top_p": 1.0,
+      "max_new_tokens": 1024,
+      "repetition_penalty": 1.0,
+      "seed": 42
+    },
+    "runtime": {
+      "timeout_seconds": 180,
+      "max_retries": 0
+    }
+  },
+  "prompt_version": "System Prompt v4",
+  "prompt_builder_version": "v4",
+  "prompt_hash": "831b357f6d7df734ffe8023182957f55e0938f41ecf682d3814ad6fb7df2a09f",
+  "generation_config": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_new_tokens": 4096,
+    "repetition_penalty": 1.0,
+    "seed": 42
+  },
+  "facility_split": "test",
+  "example_strategy": null,
+  "seed": 42,
+  "gpu": null,
+  "selected_example_ids": [],
+  "example_selector_seed": null,
+  "number_of_examples": 0,
+  "resume_skipped_successful": []
+}
