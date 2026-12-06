@@ -146,3 +146,38 @@ def test_dev_and_test_runs_never_mark_exclusions(tmp_path, monkeypatch):
     records = [json.loads(line) for line in (out / "predictions.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(records) == 3 and all(r["exclude_from_scoring_threat_ids"] == [] for r in records)
     assert all(r["prompt_builder_version"] == "v5" and r["number_of_examples"] == 4 for r in records)
+
+
+def test_model_config_override_changes_only_the_model(tmp_path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    base = run("configs/experiments/few_shot.yaml", limit=1, output_dir=tmp_path / "llama", mock=True)
+    other = run("configs/experiments/few_shot.yaml", limit=1, output_dir=tmp_path / "fsec", mock=True,
+                model_config="configs/model_foundation_sec.yaml")
+    a, b = (json.loads((d / "metadata.json").read_text(encoding="utf-8")) for d in (base, other))
+    assert a["model_config"]["model"]["id"] == "meta-llama/Llama-3.1-8B-Instruct"
+    assert b["model_config"]["model"]["id"] == "fdtn-ai/Foundation-Sec-8B-Instruct"
+    assert b["model_config_path"] == "configs/model_foundation_sec.yaml"
+    # Fair comparison: identical effective decoding and quantisation, only the weights differ.
+    assert a["generation_config"] == b["generation_config"]
+    assert a["model_config"]["hardware"] == b["model_config"]["hardware"]
+    assert a["prompt_hash"] == b["prompt_hash"] and a["selected_example_ids"] == b["selected_example_ids"]
+
+
+def test_generation_overrides_take_precedence_and_are_recorded(tmp_path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    default = run("configs/experiments/few_shot.yaml", limit=1, output_dir=tmp_path / "t0", mock=True,
+                  model_config="configs/model_foundation_sec.yaml")
+    swept = run("configs/experiments/few_shot.yaml", limit=1, output_dir=tmp_path / "t03", mock=True,
+                model_config="configs/model_foundation_sec.yaml", temperature=0.3, max_new_tokens=3800)
+    a, b = (json.loads((d / "metadata.json").read_text(encoding="utf-8")) for d in (default, swept))
+    assert a["generation_config"]["temperature"] == 0 and a["generation_config"]["max_new_tokens"] == 4096
+    assert a["generation_overrides"] == {}
+    assert b["generation_config"]["temperature"] == 0.3 and b["generation_config"]["max_new_tokens"] == 3800
+    assert b["generation_overrides"] == {"temperature": 0.3, "max_new_tokens": 3800}
+    record = json.loads((swept / "predictions.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert record["generation_config"]["temperature"] == 0.3
+    reseeded = run("configs/experiments/few_shot.yaml", limit=1, output_dir=tmp_path / "s43", mock=True,
+                   model_config="configs/model_foundation_sec.yaml", temperature=0.3, sampling_seed=43)
+    c = json.loads((reseeded / "metadata.json").read_text(encoding="utf-8"))
+    # A new sampling seed must not change the few-shot demonstrations.
+    assert c["generation_config"]["seed"] == 43 and c["selected_example_ids"] == b["selected_example_ids"]

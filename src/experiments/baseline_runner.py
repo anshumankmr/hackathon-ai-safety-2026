@@ -17,8 +17,10 @@ def sha(text): return hashlib.sha256(text.encode()).hexdigest()
 def append(path,row):
     path.parent.mkdir(parents=True,exist_ok=True)
     with path.open("a",encoding="utf-8") as f: f.write(json.dumps(row,ensure_ascii=False)+"\n"); f.flush()
-def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=False, split=None):
-    cfg=read_yaml(Path(config_path)); model_cfg=read_yaml(Path(cfg["model_config"]))
+def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=False, split=None, model_config=None, temperature=None, max_new_tokens=None, sampling_seed=None):
+    cfg=read_yaml(Path(config_path))
+    # Compare models on identical experiment configs by overriding only the model.
+    model_config_path=model_config or cfg["model_config"]; model_cfg=read_yaml(Path(model_config_path))
     prompt=Path(cfg["system_prompt"]).read_text(encoding="utf-8").strip(); prompt_hash=sha(prompt); prompt_version=cfg.get("prompt_version","System Prompt v2"); builder_version=cfg.get("prompt_builder_version","v4")
     d1=read_rows(cfg["facility_dataset"],Facility); d2=read_rows(cfg["threat_dataset"],ThreatScenario); d3=read_rows(cfg["ground_truth_dataset"],GroundTruth)
     facilities={x.id:x for x in d1}; threats_by_fac={x:[] for x in facilities}
@@ -46,17 +48,19 @@ def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=
                 if record.get("inference_status")=="success": done.add(record["facility_id"])
             except json.JSONDecodeError: pass
     targets=[f for f in targets if f.id not in done]
-    provider=MockProvider() if mock else create_provider(cfg["model_config"]); provider.load_model()
+    provider=MockProvider() if mock else create_provider(model_config_path); provider.load_model()
     try:
         meta=provider.get_model_metadata()
-        generation_values={**model_cfg.get("generation",{}),**cfg.get("generation",{})}
+        # Precedence: model config < experiment config < explicit CLI overrides (for sweeps).
+        overrides={k:v for k,v in {"temperature":temperature,"max_new_tokens":max_new_tokens,"seed":sampling_seed}.items() if v is not None}
+        generation_values={**model_cfg.get("generation",{}),**cfg.get("generation",{}),**overrides}
         generation=GenerationConfig.model_validate(generation_values)
         try:
             import torch
             gpu_name=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
         except ImportError:
             gpu_name=None
-        metadata={"experiment_id":str(uuid.uuid4()),"experiment_type":cfg["experiment_type"],"created_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"model":meta,"model_config":model_cfg,"prompt_version":prompt_version,"prompt_builder_version":builder_version,"prompt_hash":prompt_hash,"generation_config":generation.model_dump(),"facility_split":split_name,"example_strategy":strategy if selected else None,"seed":seed if seed is not None else cfg.get("seed",42),"gpu":gpu_name,"selected_example_ids":[x.id for x in selected],"example_selector_seed":selector_seed if selected else None,"number_of_examples":len(selected),"resume_skipped_successful":sorted(done)}
+        metadata={"experiment_id":str(uuid.uuid4()),"experiment_type":cfg["experiment_type"],"created_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"model":meta,"model_config_path":model_config_path,"generation_overrides":overrides,"model_config":model_cfg,"prompt_version":prompt_version,"prompt_builder_version":builder_version,"prompt_hash":prompt_hash,"generation_config":generation.model_dump(),"facility_split":split_name,"example_strategy":strategy if selected else None,"seed":seed if seed is not None else cfg.get("seed",42),"gpu":gpu_name,"selected_example_ids":[x.id for x in selected],"example_selector_seed":selector_seed if selected else None,"number_of_examples":len(selected),"resume_skipped_successful":sorted(done)}
         meta_path=out/"metadata.json"
         if not meta_path.exists(): meta_path.write_text(json.dumps(metadata,indent=2),encoding="utf-8")
         elif not resume: raise FileExistsError(f"Refusing to overwrite existing results: {out}; use --resume or a new output directory")
@@ -86,5 +90,5 @@ def run(config_path, limit=None, resume=False, seed=None, output_dir=None, mock=
     return out
 def read_rows(path,model): return [model.model_validate_json(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
 def main():
-    p=argparse.ArgumentParser(); p.add_argument("--config",required=True); p.add_argument("--limit",type=int); p.add_argument("--resume",action="store_true"); p.add_argument("--seed",type=int); p.add_argument("--output-dir"); p.add_argument("--mock",action="store_true"); p.add_argument("--split",choices=["train","dev","test"],help="Override facility_split, e.g. validate prompt changes on train/dev"); a=p.parse_args(); print(run(a.config,a.limit,a.resume,a.seed,a.output_dir,a.mock,a.split))
+    p=argparse.ArgumentParser(); p.add_argument("--config",required=True); p.add_argument("--limit",type=int); p.add_argument("--resume",action="store_true"); p.add_argument("--seed",type=int); p.add_argument("--output-dir"); p.add_argument("--mock",action="store_true"); p.add_argument("--split",choices=["train","dev","test"],help="Override facility_split, e.g. validate prompt changes on train/dev"); p.add_argument("--model-config",help="Override the experiment's model_config, e.g. configs/model_foundation_sec.yaml"); p.add_argument("--temperature",type=float,help="Override generation temperature (0 = greedy)"); p.add_argument("--max-new-tokens",type=int,help="Override generation max_new_tokens"); p.add_argument("--sampling-seed",type=int,help="Override the generation (sampling) seed only; --seed also changes few-shot example selection"); a=p.parse_args(); print(run(a.config,a.limit,a.resume,a.seed,a.output_dir,a.mock,a.split,a.model_config,a.temperature,a.max_new_tokens,a.sampling_seed))
 if __name__=="__main__": main()
