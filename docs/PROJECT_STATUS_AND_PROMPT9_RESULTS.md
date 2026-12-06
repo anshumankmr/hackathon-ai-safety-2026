@@ -241,3 +241,7 @@ No configuration gets both: either findings are missed (few-shot) or there are m
 - **TH-010 (unscreened external training data):** a pre-existing missing control. Shape: required false, observed ABSENT. The model said NOT_APPLICABLE; the verifier says APPLICABLE.
 
 The live run reproduces the offline finding. The model detects a control that is present and unsafe, and misses a control that is absent.
+
+The model's TH-010 explanation shows the error directly: "unsafe_when training.external_data_screened requires false; fact:…:training.external_data_screened is ABSENT (false), so the predicate is explicitly false." The required value and the observed value are both false, so the predicate holds. The model treats the observed value "false" as the predicate's truth value. TH-005 (required true, observed true) is reasoned correctly in the same format.
+
+**Prompt-design caveat:** the v4 explanation template uses "explicitly false" for a predicate that does not hold. The v4 demonstrations only show "ABSENT (false)" next to "explicitly false", because no demonstration has a missing control. The model's wording copies that pairing, so the v4 prompt may reinforce the shortcut. v5 removed the ambiguity ("required …, observed …; the values match") and added a missing-control demonstration, and still detected only 4/10 on validation (v4: 3/10). The wording therefore contributes but does not explain the failure on its own. Foundation-Sec zero-shot, with no demonstrations, errs in the opposite direction.
