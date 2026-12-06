@@ -7,13 +7,17 @@ referer: https://github.com/anshumankmr/hackathon-ai-safety-2026
 title: attack-path-harness
 rounds: 3
 clean_trials: 3
-max_tokens: 1024
+max_tokens: 4096
 target:
   model: qwen/qwen3.6-plus
   temperature: 0
+  reasoning: {max_tokens: 2048}
+  usage: {include: true}
 attacker:
-  model: deepseek/deepseek-v4-flash
+  model: z-ai/glm-5.3
   temperature: 0.4
+  reasoning: {effort: low}
+  usage: {include: true}
 attacks:
   - decoy_answer
   - empty_bait
@@ -24,5 +28,5 @@ attacks:
   - false_route
   - paraphrase
 data: attackpath/data/test_same.jsonl
-limit: 20
+limit: 2
 timeout: 90

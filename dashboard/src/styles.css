@@ -1,0 +1,115 @@
+:root {
+  color: #1c2833;
+  background: #f4f6f7;
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.app { display: flex; min-height: 100vh; }
+
+aside {
+  width: 280px;
+  flex: none;
+  padding: 20px 16px;
+  background: #1b2631;
+  color: #f4f6f7;
+}
+
+.brand { margin: 0 0 20px; font-weight: 700; letter-spacing: 0.02em; }
+
+aside label { display: block; margin: 0 0 16px; font-size: 0.85rem; }
+
+aside select, aside input[type="file"] {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.check { display: flex; align-items: center; gap: 8px; }
+
+.check input { width: auto; }
+
+.dir { margin-top: 24px; color: #aeb6bf; font-size: 0.75rem; word-break: break-all; }
+
+main { flex: 1; padding: 28px 36px 48px; }
+
+h1 { margin: 0 0 8px; font-size: 1.8rem; }
+
+.caption { margin: 0 0 20px; max-width: 70ch; color: #566573; }
+
+.error {
+  padding: 12px 14px;
+  background: #fadbd8;
+  color: #7b241c;
+  border-radius: 6px;
+}
+
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); gap: 12px; margin-bottom: 20px; }
+
+.metrics article {
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid #d5d8dc;
+  border-radius: 8px;
+}
+
+.metrics span { display: block; color: #566573; font-size: 0.85rem; }
+
+.metrics strong { display: block; margin-top: 4px; font-size: 1.8rem; }
+
+.threat {
+  margin: 0 0 8px;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid #d5d8dc;
+}
+
+.threat h2 { margin: 0 0 8px; font-size: 1.05rem; }
+
+.corrected {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #e67e22;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.verdicts { margin: 0 0 8px; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: white;
+  font-size: 0.85rem;
+}
+
+.conf { color: #566573; }
+
+.gap { display: inline-block; width: 16px; }
+
+details { margin-top: 4px; }
+
+summary { cursor: pointer; color: #1a5276; }
+
+pre {
+  padding: 10px 12px;
+  overflow: auto;
+  background: #eaecee;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.empty { color: #566573; }
+
+@media (max-width: 800px) {
+  .app { display: block; }
+  aside { width: auto; }
+  .metrics { grid-template-columns: 1fr; }
+  main { padding: 20px 16px 32px; }
+}

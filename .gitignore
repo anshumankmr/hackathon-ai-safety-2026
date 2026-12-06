@@ -43,6 +43,9 @@ instance/
 *.sqlite3
 *.db
 
+# Node
+node_modules/
+
 # Editor and operating system files
 .vscode/
 .idea/
