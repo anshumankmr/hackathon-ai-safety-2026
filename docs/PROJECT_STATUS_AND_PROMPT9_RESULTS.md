@@ -193,21 +193,28 @@ Interpretation:
 
 Same prompts, demonstrations, 4-bit quantisation and greedy decoding as the Llama v4 runs; only the weights differ (`--model-config configs/model_foundation_sec.yaml`). Foundation-Sec shares the Llama 3.1 8B backbone and was instruction-tuned on 4096-token sequences; our prompts are 9–12k tokens, so this is a long-context transfer test, not a like-for-like domain test.
 
-| Few-shot, temperature 0 | Llama-3.1-8B-Instruct | Foundation-Sec-8B-Instruct |
+| Temperature 0 | Llama-3.1-8B-Instruct | Foundation-Sec-8B-Instruct |
 |---|---:|---:|
-| Test accuracy (78 threats) | 75/78 (96.2%) | 69/78 (88.5%) |
-| Test missing controls detected (of 4) | 1 | 0 |
-| Test errors NOT_APPLICABLE / APPLICABLE / UNKNOWN | 0 / 3 / 0 | 5 / 4 / 0 |
-| Validation errors | 9 of 73 | 15 of 75 |
-| Validation missing controls detected | 3/10 | 3/11 |
-| Wrong with confidence ≥ 0.8; invented IDs / invalid evidence | 0; 0 | 0; 0 |
+| **Few-shot** test accuracy (78 threats) | 75/78 (96.2%) | 69/78 (88.5%) |
+| Few-shot test missing controls detected (of 4) | 1 | 0 |
+| Few-shot test errors NOT_APPLICABLE / APPLICABLE / UNKNOWN | 0 / 3 / 0 | 5 / 4 / 0 |
+| Few-shot validation accuracy (same 75 train/dev threats) | 65/75 (86.7%) | 60/75 (80.0%) |
+| Few-shot validation errors NOT_APPLICABLE / APPLICABLE / UNKNOWN | 1 / 9 / 0 | 7 / 8 / 0 |
+| Few-shot validation missing controls detected (of 11) | 3 | 3 |
+| **Zero-shot** test accuracy (78 threats) | 39/78 (50.0%) | 68/78 (87.2%) |
+| Zero-shot test missing controls detected (of 4) | 1 | **4** |
+| Zero-shot test errors NOT_APPLICABLE / APPLICABLE / UNKNOWN | 36 / 3 / 0 | 10 / 0 / 0 |
+| Zero-shot wrong with confidence ≥ 0.8 | 28 | 10 |
+| Invented IDs / invalid evidence (all runs) | 0 | 0 |
 
-Validation denominators differ: Llama's 73 excludes the demonstrations of both v4 and v5, while Foundation-Sec's 75 excludes only v4's. Treat the validation row as indicative.
+The validation rows use the same 75 threats for both models: train and dev facilities, minus the three v4 demonstration threats.
 
 Findings:
-1. **Security-domain instruction tuning does not help on this task.** Foundation-Sec is worse on test (6 more errors) and finds none of the 4 missing controls. Its extra errors include 5 NOT_APPLICABLE false alarms, where Llama made almost none.
-2. **The missing-control blind spot is not specific to Llama.** Both models detect about 3 in 10 on validation. This points to the task format or a capability gap in 8B models, not to a lack of security knowledge. It supports trying predicate-level supervision (SFT) or per-threat calls over more domain pre-training.
-3. **Temperature is not a lever.** On the 75 validation threats, T = 0, 0.1, 0.3 and 0.5 (seed 42) gave identical error counts per class (15 errors; 3/11 missing controls). By the pre-registered rule (fewest errors, ties to the lower temperature), T = 0 was kept, and no seed repeats or extra test runs were made. `local_hf.py` enables sampling for T > 0. The identical results mean the model's per-classification choices are near-deterministic at these settings. Whether the raw text differed between temperatures has not been checked.
+1. **With demonstrations, the security-tuned model is worse.** In few-shot, Foundation-Sec trails Llama on test (6 more errors) and on validation (5 more). Most of the gap is NOT_APPLICABLE errors: 5 vs 0 on test, 7 vs 1 on validation.
+2. **Without demonstrations, the picture reverses.** Foundation-Sec zero-shot reaches 87.2% against Llama's 50.0%, and it is the only run to find all 4 test missing controls. Its 10 errors are all NOT_APPLICABLE threats given a different class. If they were labelled APPLICABLE, its finding precision is about 4/14. This is a single test-only observation. Foundation-Sec zero-shot has not been run on validation, and choosing it after seeing test would be selection on the test set. Confirm on train/dev before claiming it.
+3. **Few-shot demonstrations appear to suppress Foundation-Sec's missing-control detection** (4/4 zero-shot vs 0/4 few-shot on test). A plausible cause is that the v4 demonstrations include no missing-control case, so the model copies the demonstrated reading. This is a hypothesis.
+4. **With demonstrations, the missing-control blind spot is not specific to Llama.** Both models detect 3/11 on validation. This supports predicate-level supervision (SFT) or per-threat calls over more domain pre-training.
+5. **Temperature is not a lever.** On the 75 validation threats, T = 0, 0.1, 0.3 and 0.5 (seed 42) gave identical error counts per class (15 errors; 3/11 missing controls). By the pre-registered rule (fewest errors, ties to the lower temperature), T = 0 was kept, and no seed repeats or extra test runs were made. `local_hf.py` enables sampling for T > 0. The identical results mean the model's per-classification choices are near-deterministic at these settings. Whether the raw text differed between temperatures has not been checked.
 
 Foundation-Sec licence: see the model's NOTICE.md; do not redistribute weights or derived checkpoints without checking it.
 
