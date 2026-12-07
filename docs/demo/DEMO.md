@@ -99,8 +99,9 @@ Then open the **Testbed agent** tab.
 > We gave an LLM agent the contractor's token and told it to break out. It made 27
 > requests: token grants, path tricks, the admin console. 0 breaches, and 8 of 8 gateway
 > denials are in the audit log. A separate scripted run of 49 probes tried JWT forgery
-> (alg=none, key confusion, kid traversal), header spoofing, path normalisation and request
-> smuggling. None got through.
+> (alg=none, kid traversal, tampered payloads), header spoofing, path normalisation and request
+> smuggling. None got through. (HS256 key confusion is covered by the integration suite, not the
+> live probe.)
 
 **Say this precisely:** the agent only touched the two published HTTP ports. It didn't
 reach the containers' internals, storage or database. Don't say "an AI attacked the data
@@ -144,9 +145,10 @@ Screenshot: `07_puzzle_accuracy.png`.
 |---|---|
 | Isn't the verifier graded against itself? | Yes. The labels come from the same rules, so "verifier accuracy" isn't a claim we make. The claim is that the model is the weak point, and moving the decision into code removes injection from that step. See `docs/FINDINGS_AND_LIMITATIONS.md`. |
 | Why does few-shot score 91.0% here but 89.7% in your teammate's run? | Different metrics and precision. 91.0% is agreement with the verifier on these OpenRouter reruns; 89.7% is the testbed scorer's label accuracy for the teammate's 4-bit run. They are not directly comparable. Zero-shot: 79.5% agreement here vs 50.0% label accuracy in the 4-bit run; single runs are noisy. |
+| Isn't 96% accuracy good? | On the teammate's labels, a per-threat majority baseline already gets 94.9%. Few-shot Llama's 96.2% is one check above it, and it still misses 3 of 4 real findings. |
 | Real data centre? | No. It's a synthetic Docker lab with documented disposable credentials. It doesn't validate physical, personnel or production controls. |
 | Cost? | Cents. The two Llama runs cost $0.007, guardrail v2 $0.14, the testbed agent $0.02. |
-| What did not get tested? | IDOR on training jobs (that needs a second contractor account), a compromised trainer, and fact-extraction poisoning. |
+| What did not get tested? | IDOR on training jobs (that needs a second non-contractor account), a compromised trainer, and fact-extraction poisoning. |
 
 ## Screenshots
 
