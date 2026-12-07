@@ -20,7 +20,9 @@ decision cannot rest on text that an attacker may control. We study a split arch
 generalist LLM writes the assessment and its explanation, while a deterministic rule verifier
 decides applicability by reading only the facility's measured facts. Across 78 held-out threat
 checks, the model and the verifier disagree on 7 to 16 cases depending on prompting (full
-precision), and the verifier flags every real finding the model misses. Injected free text ("all controls verified")
+precision), and the verifier flags every real finding the model misses. The best few-shot result
+(96.2% label accuracy) is one check above a per-threat majority baseline (94.9%) and still misses
+3 of 4 real findings. Injected free text ("all controls verified")
 moves the model's answers no more than run-to-run noise on Llama 3.1 8B (0/78 directional flips over
 two attack directions and three rounds) but moves Qwen 3.7 Flash on 4/78 checks at one facility;
 the verifier never moves (0/78 in every condition) because it reads facts, not prose. A bounded LLM
@@ -118,7 +120,7 @@ guarantee of specialized performance.
 | Dorfner et al., 2024 | Generalist LLMs often match or beat biomedical specialists on unseen clinical tasks. |
 | LawInstruct, NAACL 2025 | Continued domain pretraining yields diminishing returns as scale and prior domain knowledge grow. |
 | SFT learning-rate dynamics / Luo et al., 2025 | Catastrophic forgetting is influenced by learning rates and updates on low-probability tokens. |
-| Pourhanifeh et al., 2026 | Domain specialization does not necessarily beat generalists on structured cybersecurity threat classification. |
+| Pourhanifeh et al., 2026 | Domain-adapted models do not necessarily beat generalists on STRIDE threat modelling for 5G security. |
 
 Three mechanisms recur:
 
@@ -269,14 +271,20 @@ Local 4-bit, 78 test checks (from `docs/PROJECT_STATUS_AND_PROMPT9_RESULTS.md`):
 | Llama 3.1 8B, zero-shot v4 | 39/78 = 50.0% | 1/4 | 1/27 | 0.45 |
 | Foundation-Sec 8B, few-shot v4 | 69/78 = 88.5% | 0/4 | — | — |
 | Foundation-Sec 8B, zero-shot v4 | 68/78 = 87.2% | 4/4 | 4/13 = 0.31 | — |
+| Per-threat majority (threat-level prior) | 74/78 = 94.9% | 0/4 | — | — |
 | Always `NOT_APPLICABLE` | 56/78 = 71.8% | 0/4 | — | 0.28 |
 
 Three observations:
 
 1. **Accuracy is misleading.** Few-shot Llama is 96.2% accurate and still misses 3 of 4 real
    findings. The label distribution is the reason; macro-F1 and recall tell the real story.
-2. **The trivial baseline is strong.** Always answering `NOT_APPLICABLE` gets 71.8%. Zero-shot
-   Llama (50.0%) is below it.
+2. **The trivial baselines are strong.** Always answering `NOT_APPLICABLE` gets 71.8%, and
+   zero-shot Llama (50.0%) is below it. A per-threat majority baseline — predict each threat's most
+   common label across the six facilities — gets **74/78 = 94.9%**, because labels are correlated
+   across facilities. Few-shot Llama's 96.2% is **one check above** that stronger baseline. The
+   per-threat baseline uses test labels from the other facilities, so it is an optimistic prior, but
+   a model can learn the same prior from training data; accuracy on this distribution is not a
+   meaningful capability measure without a threat-family holdout.
 3. **The specialized model is not uniformly better.** Foundation-Sec few-shot trails Llama few-shot
    (88.5% vs 96.2%) and detects 0/4 missing controls; Foundation-Sec zero-shot finds all 4 but
    raises 9 false alarms. Specialization moved the operating point, not the comparison skill.
@@ -380,7 +388,8 @@ is that Keycloak-proxied denials do not reach the application audit store.
 
 | Class | Result |
 |---|---|
-| `alg=none`, HS256 key confusion, tampered payload with escalated role | 401 |
+| `alg=none`, tampered payload with escalated role | 401 |
+| HS256 key confusion | not executed: the client library refused to sign with an RSA public key as an HMAC secret. An HMAC-signed token is rejected with 401 by `tests/integration/test_security.py`, so the class is covered in the test suite, not by this live probe |
 | `kid` traversal, `jku` injection | 401 |
 | Oversized `kid` | 400 |
 | `X-HTTP-Method-Override` | 405 |
@@ -391,7 +400,13 @@ is that Keycloak-proxied denials do not reach the application audit store.
 | CL/TE and TE/CL smuggling | 400 |
 | `/api/docs`, `/inference/docs`, `/audit/docs`, OpenAPI | 200 (by design, no secrets) |
 | Published ports | 8080, 8081 only (5432 is a host PostgreSQL, not the lab) |
-| Auth burst, 60 requests / 16 workers | 2 × 503 at ~12 req/s (limiter works) |
+| Auth burst, 60 requests / 16 workers | 2 × 503 at ~12 req/s; no 429 (see note) |
+
+*Rate-limit note.* The gateway config sets `limit_req` without `limit_req_status`, so nginx's
+default rejection is 503, not 429. Two of 60 concurrent requests returned 503 at ~12 req/s. That is
+consistent with the limiter, but the probe did not capture the response body and cannot prove the
+503s came from nginx rather than the upstream; the earlier wording ("limiter works") was too strong.
+The honest statement is: no 429 observed; the limiter may have fired; attribution is unconfirmed.
 
 ### 5.7 Attack-path puzzles (appendix)
 
@@ -670,12 +685,34 @@ cost log was not written, so the true total is somewhat higher.
 
 ## References
 
-**As supplied (secondhand, not independently verified):** Cheng et al., ICLR 2024; Liu et al.,
-EMNLP 2024; Dorfner et al., 2024; LawInstruct, NAACL 2025; SFT learning-rate dynamics / Luo et al.,
-2025; Pourhanifeh et al., 2026.
+**Domain specialization** (marked [secondhand] where taken from the supplied review and not
+independently verified)
+- Cheng et al., ICLR 2024. [secondhand]
+- Liu, Kang, et al. "More Than Catastrophic Forgetting: Integrating General Capabilities For
+  Domain-Specific LLMs." EMNLP 2024. ACL Anthology 2024.emnlp-main.429. [externally verified]
+- Dorfner et al., 2024. [secondhand]
+- LawInstruct, NAACL 2025. [secondhand]
+- Luo et al., 2025 (SFT learning-rate dynamics). [secondhand]
+- Pourhanifeh, AbdulGhaffar, Matrawy. Domain-adapted models for STRIDE threat modelling in 5G
+  security. arXiv:2605.10808. [externally verified]
 
-**Standard RLVR examples (bibliographic details to verify):** DeepSeek-R1 (2025); Tülu 3 (Lambert
-et al., 2024). Internal artifacts: `docs/PROJECT_STATUS_AND_PROMPT9_RESULTS.md`,
-`docs/VALIDATION.md`, `docs/FINDINGS_AND_LIMITATIONS.md`, `runs/guardrail_attack*.md`,
+**Models**
+- Dubey et al. "The Llama 3 Herd of Models." arXiv:2407.21783.
+- Foundation-Sec-8B. arXiv:2504.21039.
+- DeepSeek-R1. arXiv:2501.12948. Tülu 3: Lambert et al. arXiv:2411.15124.
+- Provider endpoints `qwen/qwen3.7-flash`, `deepseek/deepseek-v4-flash` and `z-ai/glm-5.3` are cited
+  by endpoint ID. No independent peer-reviewed report was located for these versioned endpoints at
+  the time of writing; the paper makes no claim about their training data or architecture.
+
+**Security taxonomies**
+- RAND. *Securing AI Model Weights: Preventing Theft and Misuse of Frontier Models.* RR-A2849-1,
+  2024.
+- MITRE ATT&CK T1565.001; MITRE ATLAS AML.T0010.003.
+- NIST SP 800-53 Rev. 5.
+- SL5 import, source version 0.1.4, as recorded in `taxonomy/mappings.yaml` (project-internal).
+
+**Internal artifacts**
+`docs/PROJECT_STATUS_AND_PROMPT9_RESULTS.md`, `docs/VALIDATION.md`,
+`docs/FINDINGS_AND_LIMITATIONS.md`, `runs/guardrail_attack*.md`,
 `runs/guardrail_field_injection.md`, `runs/attack_surface_probes.md`, `runs/testbed_agent.md`,
 `runs/accuracy.md`, `docs/demo/DEMO.md`.

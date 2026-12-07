@@ -53,7 +53,7 @@ Screenshots: `01_verdicts_fewshot.png`, then `02_verifier_catches_missed_threat.
    > NOT_APPLICABLE. The verifier says APPLICABLE. Read the model's own reasoning: it
    > quotes `identity.admin_separated` as ABSENT, which is the condition that makes the
    > threat apply, and then concludes the opposite. That is the failure we built this for.
-3. > Over 78 threat checks, this run agreed with the facts 88.5% of the time, but it missed
+3. > Over 78 threat checks, this run agreed with the verifier on 91.0% of checks, but it missed
    > **all four** real findings. The verifier flagged all four.
 
 Optional, about 20 seconds. Screenshot: `03_zero_shot_false_alarms.png`.
@@ -143,7 +143,7 @@ Screenshot: `07_puzzle_accuracy.png`.
 | Question | Answer |
 |---|---|
 | Isn't the verifier graded against itself? | Yes. The labels come from the same rules, so "verifier accuracy" isn't a claim we make. The claim is that the model is the weak point, and moving the decision into code removes injection from that step. See `docs/FINDINGS_AND_LIMITATIONS.md`. |
-| Why does few-shot score 88.5% here but 89.7% in your teammate's run? | That run was 4-bit local, this one is full precision on OpenRouter. One answer apart. Zero-shot differs a lot (75.6% vs 50.0%), and a single run is noisy. |
+| Why does few-shot score 91.0% here but 89.7% in your teammate's run? | Different metrics and precision. 91.0% is agreement with the verifier on these OpenRouter reruns; 89.7% is the testbed scorer's label accuracy for the teammate's 4-bit run. They are not directly comparable. Zero-shot: 79.5% agreement here vs 50.0% label accuracy in the 4-bit run; single runs are noisy. |
 | Real data centre? | No. It's a synthetic Docker lab with documented disposable credentials. It doesn't validate physical, personnel or production controls. |
 | Cost? | Cents. The two Llama runs cost $0.007, guardrail v2 $0.14, the testbed agent $0.02. |
 | What did not get tested? | IDOR on training jobs (that needs a second contractor account), a compromised trainer, and fact-extraction poisoning. |
