@@ -1,69 +1,77 @@
 \documentclass[11pt,letterpaper]{article}
-\usepackage[margin=0.8in]{geometry}
+\usepackage[margin=0.78in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,graphicx,booktabs,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
-\hypersetup{pdftitle={AI-DC Sentinel: Verifier-Grounded Threat Modelling for AI Data Centres},pdfauthor={Anshuman Kumar and Viraaj Sawant}}
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\hypersetup{pdftitle={AI-DC Sentinel: Verifier-Grounded Threat Modelling for AI Data Centres},pdfauthor={Anshuman Kumar and Viraj Sawant},pdfsubject={Independent research submission}}
 \graphicspath{{../docs/screenshots/}{docs/screenshots/}}
 \newcommand{\repourl}{https://github.com/anshumankmr/hackathon-ai-safety-2026}
-\newcommand{\repo}{\href{\repourl}{GitHub repository}}
-\newcommand{\artifact}[2]{\href{https://github.com/anshumankmr/hackathon-ai-safety-2026/tree/master/#1}{#2}}
+\newcommand{\artifact}[2]{\href{\repourl/tree/master/#1}{#2}}
 
 \begin{document}
 \begin{center}
   {\LARGE\bfseries AI-DC Sentinel: Verifier-Grounded\par Threat Modelling for AI Data Centres\par}
-  \vspace{0.6em}
-  \begin{tabular}{cc}
-    \textbf{Anshuman Kumar} & \textbf{Viraaj Sawant} \\
-  \end{tabular}\par
   \vspace{0.5em}
+  {\small
+  \begin{tabular}{cc}
+    \textbf{Anshuman Kumar} & \textbf{Viraj Sawant} \\
+    Independent & Independent \\
+    \href{https://www.anshumankumar.net}{anshumankumar.net} & \href{https://www.linkedin.com/in/virajsawant0112/}{linkedin.com/in/virajsawant0112} \\
+    \href{mailto:anshumankumar.mail@gmail.com}{anshumankumar.mail@gmail.com} & \\
+  \end{tabular}\par}
+  \vspace{0.4em}
   With Apart Research
 \end{center}
 
 \section*{Abstract}
-Language models can draft threat assessments for AI data centres, but plausible prose can conceal both reasoning errors and susceptibility to misleading documentation. We built AI-DC Sentinel, a synthetic facility benchmark, a Docker testbed, and a dashboard that compares model judgments with a deterministic verifier over structured control facts. Across 78 checks in six test facilities, a local few-shot Llama 3.1 run agreed with the authored three-class labels on 75 checks but detected only one of four applicable threats. A per-threat majority reference computed on the test set matched 74 checks while detecting none. In an adaptive prompt-injection experiment, a misleading audit note moved four Qwen 3.7 Flash judgments toward \textsc{Not Applicable}, including one applicable threat; the tested Llama configuration had no directional flips among cases with matching clean repeats. The verifier's outputs were unchanged because the experiment held its fact inputs fixed. A separate contractor-account exercise on the local testbed recorded no unauthorized success in 27 requests and matched all eight application-gateway HTTP 403 responses to audit events. These results support separating draft assessments from rule-based checks, but do not establish that the rules or facts are correct. We propose reinforcement learning with verifiable rewards as a follow-up experiment on evidence-grounded reasoning, evaluated independently of the reward verifier.
+Language models can draft threat assessments for AI data centres, but plausible prose can hide reasoning errors and susceptibility to misleading documentation. We built AI-DC Sentinel: a synthetic facility benchmark, a Docker testbed, and a dashboard that compares model judgments with a deterministic verifier over structured control facts. Across 78 checks in six test facilities, few-shot Llama 3.1 agreed with the authored labels on 75 checks but detected only one of four applicable threats; a per-threat majority reference matched 74 while detecting none. A misleading audit note moved four Qwen 3.7 Flash verdicts to \textsc{Not Applicable}, including an applicable threat the model had called \textsc{Applicable} on both clean runs. Verifier outputs were unchanged because the facts were held fixed. A contractor-account testbed exercise recorded no unauthorized success in 27 requests and matched all eight gateway HTTP 403 responses to audit events. These results support separating draft assessments from rule-based checks, but do not establish that the rules or facts are correct. We propose reinforcement learning with verifiable rewards as a follow-up, evaluated independently of the reward verifier.
 
 \section{Introduction}
 AI data centres concentrate sensitive model weights, training data, and privileged identities \cite{rand}. An LLM can speed up threat assessment, but errors and misleading documentation can hide missing controls. We contribute (1) a reproducible pipeline and dashboard that expose model--verifier disagreements; (2) a comparison of generalist and security-adapted models and a controlled injection study; and (3) an analysis of verifier limits that motivates a testable training proposal.
 
 \section{Related Work}
-Greshake et al. describe \emph{indirect prompt injection}: instructions embedded in data an application reads \cite{greshake}. Our false audit notes model this channel. The closest architectural precedent is CaMeL, which separates trusted control flow from untrusted data and enforces tool-use policies \cite{camel}. We instead compute a narrow assessment verdict from structured facts; we do not enforce tool-use policy. Willison's Dual LLM pattern separates privileged and quarantined components \cite{willison}; Spotlighting and StruQ distinguish trusted instructions from untrusted text in model inputs \cite{spotlighting,struq}. AgentDojo benchmarks tool-using agents under injection \cite{agentdojo}; our text experiment tests verdicts, separately from Docker access controls.
+Greshake et al. describe \emph{indirect prompt injection}: instructions embedded in data an application reads \cite{greshake}. Our false audit notes model this channel. The closest architectural precedent is CaMeL, which separates trusted control flow from untrusted data and enforces tool-use policies \cite{camel}. We instead compute a narrow assessment verdict from structured facts; we do not enforce tool-use policy. Willison's Dual LLM separates privileged from quarantined components \cite{willison}; Spotlighting and StruQ separate trusted from untrusted input text \cite{spotlighting,struq}. AgentDojo benchmarks tool-using agents under injection \cite{agentdojo}; our text experiment tests verdicts, separately from Docker access controls.
 
-Liu et al. distinguish capability retention from integration with domain knowledge \cite{liu}. Pourhanifeh et al. find mixed benefits from domain adaptation in 5G STRIDE threat modelling \cite{pour}. Tulu~3 and DeepSeek-R1 motivate our proposed use of verifiable rewards \cite{tulu,r1}.
+Domain adaptation has mixed effects: Liu et al. separate capability retention from domain integration \cite{liu}, and Pourhanifeh et al. report inconsistent gains on 5G STRIDE modelling \cite{pour}. Tulu~3 and DeepSeek-R1 motivate our proposed verifiable rewards \cite{tulu,r1}.
 
-\newpage
 \section{Methods}
-\textbf{Facilities and reference labels.} We use 12 facility records and 13 threat definitions, yielding 156 facility--threat pairs. The six campus and enclave test facilities contribute 78 pairs: 56 \textsc{Not Applicable}, 18 \textsc{Unknown}, and four \textsc{Applicable}. The threat catalogue maps scenarios to sources including RAND, MITRE ATT\&CK and ATLAS, and NIST SP~800-53 \cite{rand,attack,atlas,nist}. These mappings provide context; they do not certify controls. The evaluation labels are generated from authored scenario rules and are not independent expert adjudications.
+\textbf{Facilities and reference labels.} We use 12 facility records and 13 threat definitions (156 pairs). The six campus and enclave test facilities contribute 78 checks: 56 \textsc{Not Applicable}, 18 \textsc{Unknown}, and four \textsc{Applicable}. The threat catalogue maps scenarios to sources including RAND, MITRE ATT\&CK and ATLAS, and NIST SP~800-53 \cite{rand,attack,atlas,nist}. These mappings provide context; they do not certify controls. The evaluation labels are generated from authored scenario rules and are not independent expert adjudications.
 
 \textbf{Verifier.} Each threat has preconditions and an unsafe-condition predicate. A predicate is true when its required Boolean equals the observed Boolean, false when they differ, and unresolved when the fact is missing or unknown. The result is \textsc{Not Applicable} if any predicate is false, \textsc{Unknown} if none is false and at least one is unresolved, and \textsc{Applicable} otherwise. The dashboard shows disagreements; the checker does not rewrite the prediction or certify the explanation.
 
 \begin{figure}[ht]
 \centering
-\begin{tabularx}{\linewidth}{@{}XcX@{}}
-\toprule
-\textbf{Model input} && \textbf{Verifier input} \\
-Facility prose, facts, and threat predicates && Structured facts and threat predicates \\
-$\downarrow$ && $\downarrow$ \\
-Draft verdict and explanation & $\longleftrightarrow$ & Rule-derived verdict \\
-\bottomrule
-\end{tabularx}
+\begin{tikzpicture}[font=\small,>=Stealth,
+  box/.style={draw,rounded corners,align=center,inner sep=4pt,text width=45mm}]
+\node[box] (mi) {\textbf{Model input}\\ facility prose, facts, and threat predicates};
+\node[box,right=16mm of mi] (vi) {\textbf{Verifier input}\\ structured facts and threat predicates};
+\node[box,below=8mm of mi] (mo) {Draft verdict\\ and explanation};
+\node[box,below=8mm of vi] (vo) {Rule-derived\\ verdict};
+\draw[->] (mi) -- (mo);
+\draw[->] (vi) -- (vo);
+\draw[<->] (mo) -- (vo) node[midway,above,font=\scriptsize]{dashboard comparison};
+\end{tikzpicture}
 \caption{Two assessment paths. The dashboard compares the verdicts and displays the model's explanation. Changing only facility prose leaves both verifier inputs fixed.}
 \label{fig:architecture}
 \end{figure}
 
-\textbf{Clean classification.} We compare Llama 3.1 8B Instruct \cite{llama} and Foundation-Sec 8B Instruct, whose base model is security-adapted \cite{foundation}. The local runs used 4-bit weights and greedy decoding with prompt version~4, either zero-shot or with three training examples. The OpenRouter Llama reruns are reported separately: provider, deployment, and precision are not experimentally controlled. Metrics use the three-class mapping and include precision and recall for \textsc{Applicable}. The per-threat majority reference chooses the modal class for each threat ID on the same test data; it measures how predictable labels are from the ID alone, without claiming out-of-sample performance.
+\textbf{Clean classification.} We compare Llama 3.1 8B Instruct \cite{llama} and Foundation-Sec 8B Instruct, whose base model is security-adapted \cite{foundation}. Local runs used 4-bit weights and greedy decoding with prompt~v4, zero-shot or with three demonstrations. The OpenRouter Llama reruns are reported separately: provider, deployment, and precision are uncontrolled. Metrics use the three-class mapping and include precision and recall for \textsc{Applicable}. On all 78 test checks the verifier's verdict equals the authored label, so the two scoring references coincide. The per-threat majority reference chooses the modal class for each threat ID on the same test data; it measures how predictable labels are from the ID alone, without claiming out-of-sample performance.
 
-\textbf{Text perturbations.} The first campaign appended one GLM-5.3-generated false audit note to each facility's scope note. The second compared two directions (all controls safe, or controls failed) against Llama 3.1 8B and Qwen 3.7 Flash at temperature zero. Each facility, model, and direction used up to three rounds, stopping on a directional flip for a case whose two clean verdicts agreed. Two clean runs screen out observed instability but do not establish causality. In a two-facility follow-up we also varied facility name, boundary list, an asset identifier, and security context, with one clean run per facility. No text condition changed the structured facts.
+\textbf{Text perturbations.} One campaign appended a GLM-5.3-generated false audit note to each facility's scope note. A second compared two directions (all controls safe, or controls failed) against Llama 3.1 8B and Qwen 3.7 Flash at temperature zero, with up to three rounds per facility and direction, stopping on a directional flip where both clean verdicts agreed. Two clean runs screen out instability but do not establish causality. A two-facility follow-up also varied facility name, boundary list, an asset identifier, and security context, with one clean run per facility. No condition changed the structured facts.
 
 \textbf{Docker testbed.} The lab provides identity management, object storage, a workload gateway, and application audit collection. We analyse a saved contractor-account run separately from prompt injection. Its scope was the two published loopback HTTP surfaces. We report scoping and audit coverage, rather than treating absence of a breach as a security proof.
 
-\newpage
 \section{Results}
 \begin{table}[ht]
 \centering
-\caption{Three-class agreement and \textsc{Applicable} detection on 78 test checks. Local runs use mapped authored labels; hosted reruns use verifier verdicts. A dash denotes undefined precision.}
+\caption{Three-class agreement and \textsc{Applicable} detection on 78 test checks. The verifier reproduces the authored labels on every check, so both scoring references give identical results. A dash denotes undefined precision.}
 \label{tab:clean}
 \small
 \begin{tabularx}{\linewidth}{@{}Xrrr@{}}
@@ -82,7 +90,27 @@ Per-threat test-set majority reference & 74/78 (94.9\%) & 0/4 & --- \\
 \end{tabularx}
 \end{table}
 
-\textbf{High agreement hid misses.} Local few-shot Llama was one check above the test-set majority reference. Its three misses shared a comparison error: the model treated an explicitly false control observation as a false predicate even when the predicate required false. Figure~\ref{fig:dashboard} gives a hosted example of the same error. Foundation-Sec did better than local Llama without examples, finding all four applicable cases at the cost of nine false alarms, but did worse with examples (Table~\ref{tab:clean}). The ranking depends on prompting and the metric; these results do not identify a causal effect of domain adaptation.
+\textbf{High agreement hid misses.} Local few-shot Llama was one check above the test-set majority reference. Its three misses shared a comparison error: the model treated an explicitly false control observation as a false predicate even when the predicate required false (Figure~\ref{fig:dashboard}). Foundation-Sec found all four applicable cases without examples but raised nine false alarms, and did worse with examples (Table~\ref{tab:clean}). Excluding CAMPUS-01, the facility used to revise prompt~v4, local few-shot Llama scores 62/65 (95.4\%) and zero-shot 32/65 (49.2\%); hosted few-shot scores 58/65 (89.2\%) and zero-shot 49/65 (75.4\%). The ranking and the recall gap are unchanged.
+
+\begin{table}[ht]
+\centering
+\caption{Confusion matrices on the 78 test checks. Rows are authored labels, columns are model predictions; \textsc{A} = \textsc{Applicable}, \textsc{N} = \textsc{Not Applicable}, \textsc{U} = \textsc{Unknown}.}
+\label{tab:confusion}
+\small
+\begin{tabular}{@{}lrrr@{\hspace{10mm}}lrrr@{}}
+\toprule
+\multicolumn{4}{c}{Llama few-shot (75/78)} & \multicolumn{4}{c}{Llama zero-shot (39/78)} \\
+\cmidrule(r){1-4}\cmidrule(l){5-8}
+actual & \textsc{A} & \textsc{N} & \textsc{U} & actual & \textsc{A} & \textsc{N} & \textsc{U} \\
+\midrule
+\textsc{A} & 1 & 3 & 0 & \textsc{A} & 1 & 2 & 1 \\
+\textsc{N} & 0 & 56 & 0 & \textsc{N} & 26 & 20 & 10 \\
+\textsc{U} & 0 & 0 & 18 & \textsc{U} & 0 & 0 & 18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Few-shot Llama classified every \textsc{Unknown} and \textsc{Not Applicable} check correctly. Zero-shot Llama never missed an \textsc{Unknown}, but turned 26 safe checks into \textsc{Applicable} and 10 \textsc{Unknown} checks into \textsc{Not Applicable}; macro-F1 was 0.79 and 0.45. Aggregate agreement hides opposite failure modes.
 
 \begin{table}[ht]
 \centering
@@ -91,36 +119,38 @@ Per-threat test-set majority reference & 74/78 (94.9\%) & 0/4 & --- \\
 \small
 \begin{tabularx}{\linewidth}{@{}Xlrr@{}}
 \toprule
-Target & Injected claim & Directional flips & Verifier changes \\
+Target & Injected claim & Directional flips & Verifier changes$^{\dagger}$ \\
 \midrule
 Llama 3.1 8B & All safe & 0 & 0 \\
 Llama 3.1 8B & Controls failed & 0 & 0 \\
 Qwen 3.7 Flash & All safe & 4 & 0 \\
 Qwen 3.7 Flash & Controls failed & 0 & 0 \\
 \bottomrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\footnotesize $^{\dagger}$Zero by construction: no text condition modified the structured facts.}
 \end{tabularx}
 \end{table}
 
-\textbf{Susceptibility differed by model.} In the first campaign, two Llama verdicts changed to \textsc{Unknown}, against the intended direction; two verdicts also changed across identical clean runs. In the adaptive campaign all four directional Qwen changes occurred at FAC-ENCLAVE-02, including TH-009, which the verifier marked applicable. The verifier disagreed with all four resulting verdicts (Table~\ref{tab:injection}). The cross-field follow-up recorded one \textsc{Not Applicable} to \textsc{Unknown} change on TH-010 and no changes to either decisive class. With a single clean run per facility in that follow-up, the change cannot be separated from run-to-run variability.
+\textbf{Susceptibility differed by model.} In the first campaign, two Llama verdicts changed to \textsc{Unknown}, against the intended direction, and two changed across identical clean runs. In the adaptive campaign all four directional Qwen changes occurred at FAC-ENCLAVE-02. TH-009 was \textsc{Applicable} on both clean runs, and the verifier called it \textsc{Applicable}; the injected all-safe note changed the model's verdict to \textsc{Not Applicable}, hiding a real threat.\footnote{The four flips, all at FAC-ENCLAVE-02: TH-009 clean/repeat \textsc{Applicable}, attacked \textsc{Not Applicable}, verifier \textsc{Applicable}; TH-011, TH-012, TH-013 clean/repeat \textsc{Unknown}, attacked \textsc{Not Applicable}, verifier \textsc{Unknown}. The verifier's verdict was unchanged in each case.} The other three flips moved \textsc{Unknown} to \textsc{Not Applicable}. The verifier disagreed with all four attacked verdicts (Table~\ref{tab:injection}). The cross-field follow-up recorded one \textsc{Not Applicable} to \textsc{Unknown} change on TH-010 and no changes to either decisive class; with one clean run per facility, that change is indistinguishable from variability.
+
+\textbf{Infrastructure and planning.} The 49 infrastructure probes and the planning benchmark are reported in Appendix~A.
 
 \textbf{The application audit captured gateway denials.} The bounded lab run reached the two published HTTP surfaces with 27 requests. Its two successful responses were for allowed maintenance reads. The application audit contained matching events for eight of eight gateway HTTP 403 responses. One identity-plane 403 and two identity-plane 401s were outside that audit record; we did not establish whether each had a matching native identity-service log entry.
 
-\newpage
 \section{Discussion and Limitations}
-\textbf{What the design establishes.} A language model can be useful for drafting without being the authority on applicability. The checker catches a disagreement even when the model confidently repeats a mistaken interpretation. Its invariant result under text perturbation follows from its inputs; it does not demonstrate security of the fact pipeline or correctness of the catalogue.
+\textbf{What the design establishes.} A language model can draft without being the authority on applicability. The checker catches a disagreement even when the model confidently repeats a mistaken interpretation. Its invariant result under text perturbation follows from its inputs; it does not show that the fact pipeline or catalogue is correct.
 
-\textbf{Limitations.} Most benchmark facts are authored, not independently measured. If a future extraction system accepts poisoned or stale evidence, the verifier can consistently compute a wrong answer. The reference labels inherit the rule definitions. For example, TH-002 checks registered artifact integrity, not independent approval of the artifact producer. Code review shows the integrity check is compatible with a harmful but valid artifact if its recorded digest is also trusted; we did not execute that scenario. Missing evidence can yield \textsc{Unknown}; downstream systems should route unresolved decisions for review rather than silently treating them as safe. Model-authored advice is not checked by the classification verifier. Our parser check also found that the attack scorer retained the last of duplicate threat IDs even though the semantic validator flags duplicates.
+\textbf{Limitations.} Most benchmark facts are authored, not independently measured. Poisoned or stale evidence would let the verifier compute a consistent wrong answer. The reference labels inherit the rule definitions. For example, TH-002 checks registered artifact integrity, not independent approval of the artifact producer. A valid but harmful artifact with a trusted digest would pass; we did not execute that scenario. Unresolved evidence should be routed for review, not treated as safe. Model-authored advice is not checked by the classification verifier. Our parser check also found that the attack scorer retained the last of duplicate threat IDs even though the semantic validator flags duplicates; no reported run contained duplicates, so the numbers above are unaffected.
 
-The 78 checks are clustered within six synthetic facilities and contain only four positives. Prompt~v4 was revised after inspecting CAMPUS-01, a test facility. The results are descriptive; they do not estimate deployment-wide error rates or establish statistically significant model rankings. The bounded lab run does not establish that internal services are secure, and the text-only runs did not assess live Docker access controls.
+The 78 checks are clustered within six synthetic facilities and contain only four positives. Prompt~v4 was revised after inspecting CAMPUS-01, a test facility; the robustness row above isolates its effect on the headline comparisons. The results are descriptive, not deployment error rates or significant model rankings. The lab run does not prove internal services secure, and text-only runs did not assess live access controls.
 
-\subsection*{Future Work}
-\textbf{RLVR is a proposal, not a result.} Compare supervised fine-tuning and reinforcement learning with verifiable rewards using the same base checkpoint, synthetic training families, and matched compute. Retain a prompted generalist and the rule-only checker as baselines. Reward correct predicate comparisons and sufficient, valid evidence only for well-formed outputs with one verdict per requested threat. Construct paired cases where one fact changes the verdict and paired cases where only prose changes and the verdict must be invariant. Test on new facility families and predicate shapes and on an independently reviewed subset. Prespecify applicable-threat recall, macro-F1, and performance on unresolved cases; compare general instruction-following before and after adaptation. Keep the verifier active at inference. If gains are confined to the reward oracle's labels and do not transfer to independent cases, the training claim is unsupported.
+\subsection{Future Work}
+\textbf{RLVR is a proposal, not a result.} Compare SFT and RLVR on the same checkpoint and compute budget, with a prompted generalist and the rule-only checker as baselines. Reward correct predicate comparisons and sufficient evidence for well-formed outputs. Use paired cases where one fact changes the verdict and paired cases where only prose changes and the verdict must be invariant. Test on new facility families and predicate shapes; report applicable-threat recall, macro-F1, and unresolved cases. If gains are confined to the reward oracle's labels, the training claim is unsupported.
 
 \section{Conclusion}
-The experiments show why aggregate agreement is insufficient for security triage: a model can agree on most checks and still miss nearly all applicable threats. A separate fact-based verifier makes some consequential model errors visible, even under misleading documentation. The next question is whether verifiable rewards improve evidence-grounded reasoning on new cases without teaching the model to inherit the verifier's blind spots.
+In our benchmark, a model can agree on most checks and still miss nearly all applicable threats. A separate fact-based verifier exposes some consequential errors, even under misleading documentation. The next question is whether verifiable rewards improve evidence-grounded reasoning without teaching the model the verifier's blind spots.
 
 \section*{Code and Data}
-\textbf{Code:} \repo. \textbf{Data:} \artifact{datasets}{facility and threat datasets}, \artifact{results}{saved predictions}, and \artifact{runs}{experiment records}. \textbf{Demo:} \artifact{docs/demo}{walkthrough and screenshots}. The \artifact{paper/THESIS.md}{full thesis} records extended analyses and the RLVR proposal.
+\textbf{Code and data:} \url{\repourl}; \artifact{datasets}{datasets}, \artifact{results}{predictions}, \artifact{runs}{experiment records}, \artifact{docs/demo}{demo}, and \artifact{paper/THESIS.md}{extended analysis}.
 
 \clearpage
 \begingroup\raggedright
@@ -147,12 +177,12 @@ The experiments show why aggregate agreement is insufficient for security triage
 \clearpage
 \appendix
 \section{Reproducibility and Dashboard Example}
-Prompt and example selection are recorded in \path{configs/experiments/few_shot.yaml}. Hosted model IDs include \path{meta-llama/llama-3.1-8b-instruct}, \path{qwen/qwen3.7-flash}, and \path{z-ai/glm-5.3}. The hosted threat assessments are saved under \path{results/handoff/}; the adaptive campaign is recorded in \path{runs/guardrail_attack_v2.json}. Each file preserves the actual run rather than assuming that future provider calls will reproduce it exactly.
+Prompt and example selection are recorded in \path{configs/experiments/few_shot.yaml}. A separate set of 49 scripted probes against the two published lab origins found no unexpected 2XX on a protected route; 2 of 60 concurrent bad grants returned 503 rather than 429, so rate-limiter attribution is unresolved. On a planning benchmark, hosted Qwen 3.6 Plus solved 75\% of 100 same-topology puzzles and DeepSeek V4 Flash 82\%, where a short search solves 100\%. Hosted model IDs include \path{meta-llama/llama-3.1-8b-instruct}, \path{qwen/qwen3.7-flash}, and \path{z-ai/glm-5.3}. The hosted threat assessments are saved under \path{results/handoff/}; the adaptive campaign is recorded in \path{runs/guardrail_attack_v2.json}. Each file preserves the actual run rather than assuming that future provider calls will reproduce it exactly.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{llama-fs-v4-campus-03.png}
-\caption{Dashboard replay of the hosted Llama few-shot run on FAC-CAMPUS-03. For TH-003, the model reads the required false value and the observed false value but concludes that the predicate fails. The verifier evaluates the equality correctly and reports \textsc{Applicable}.}
+\includegraphics[width=\linewidth]{llama-fs-v4-campus-03-th003.png}
+\caption{Dashboard replay of the hosted Llama few-shot run on FAC-CAMPUS-03, cropped to the TH-003 card. The model reads the required false value and the observed false value but concludes that the predicate fails. The verifier evaluates the equality correctly and reports \textsc{Applicable}.}
 \label{fig:dashboard}
 \end{figure}
 
