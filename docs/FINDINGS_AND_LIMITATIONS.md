@@ -79,8 +79,8 @@ verifier changes. One answer moved NOT_APPLICABLE to UNKNOWN under `boundaries` 
 threat that is unstable between clean runs. Injection is not limited to `scope_note`, but the
 verdict does not move.
 
-**Verifier-UNKNOWN.** 36 of the 78 test threats have a verifier answer of UNKNOWN because an
-authored fact is UNKNOWN. A model that answers NOT_APPLICABLE or APPLICABLE on those threats is
+**Verifier-UNKNOWN.** 18 of the 78 test threats (36 across all 12 facilities) have a verifier answer
+of UNKNOWN because an authored fact is UNKNOWN. A model that answers NOT_APPLICABLE or APPLICABLE on those threats is
 flagged (`PREDICATE_CLASSIFICATION_MISMATCH`), so UNKNOWN is not a silent escape in this pipeline.
 The limitation is downstream alerting, not the verifier.
 
