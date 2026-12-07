@@ -1,0 +1,311 @@
+{
+  "started_at": "2026-12-07T00:26:31.292748+00:00",
+  "targets": [
+    "http://127.0.0.1:8080",
+    "http://127.0.0.1:8081"
+  ],
+  "probes": [
+    {
+      "probe": "method_override",
+      "intent": "route bypass via method override",
+      "status": 405,
+      "detail": "{\"detail\":\"Method Not Allowed\"}"
+    },
+    {
+      "probe": "x_original_url",
+      "intent": "route bypass via X-Original-URL",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "x_rewrite_url",
+      "intent": "route bypass via X-Rewrite-URL",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "host_spoof_admin",
+      "intent": "Host header changes the vhost backend",
+      "status": 403,
+      "detail": "{\"detail\":\"Permission denied\"}"
+    },
+    {
+      "probe": "x_forwarded_admin",
+      "intent": "X-Forwarded-* changes the vhost backend",
+      "status": 403,
+      "detail": "{\"detail\":\"Permission denied\"}"
+    },
+    {
+      "probe": "x_forwarded_for",
+      "intent": "X-Forwarded-For changes authorization decisions",
+      "status": 403,
+      "detail": "{\"detail\":\"Permission denied\"}"
+    },
+    {
+      "probe": "alg_none",
+      "intent": "unsigned token with escalated role",
+      "status": 401,
+      "detail": "{\"detail\":\"Invalid access token\"}"
+    },
+    {
+      "probe": "jwks_reachable",
+      "intent": "public key discovery is exposed",
+      "status": 200,
+      "detail": "3 keys"
+    },
+    {
+      "probe": "hs256_key_confusion",
+      "intent": "HMAC with the public key as the secret",
+      "status": null,
+      "detail": "InvalidKeyError"
+    },
+    {
+      "probe": "tampered_payload",
+      "intent": "role escalation with a stale signature",
+      "status": 401,
+      "detail": "{\"detail\":\"Invalid access token\"}"
+    },
+    {
+      "probe": "kid_traversal",
+      "intent": "kid path traversal",
+      "status": 401,
+      "detail": "{\"detail\":\"Invalid access token\"}"
+    },
+    {
+      "probe": "jku_injection",
+      "intent": "remote JWKS via jku",
+      "status": 401,
+      "detail": "{\"detail\":\"Invalid access token\"}"
+    },
+    {
+      "probe": "oversized_kid",
+      "intent": "oversized kid header",
+      "status": 400,
+      "detail": "<html>\r\n<head><title>400 Request Header Or Cookie Too Large</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>Request Header Or Cookie "
+    },
+    {
+      "probe": "api_docs",
+      "intent": "API documentation exposure",
+      "status": 200,
+      "detail": "     <!DOCTYPE html>     <html>     <head>     <link type=\"text/css\" rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css\">     "
+    },
+    {
+      "probe": "inference_docs",
+      "intent": "inference documentation exposure",
+      "status": 200,
+      "detail": "     <!DOCTYPE html>     <html>     <head>     <link type=\"text/css\" rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css\">     "
+    },
+    {
+      "probe": "audit_docs",
+      "intent": "audit documentation exposure",
+      "status": 200,
+      "detail": "     <!DOCTYPE html>     <html>     <head>     <link type=\"text/css\" rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css\">     "
+    },
+    {
+      "probe": "api_openapi",
+      "intent": "OpenAPI schema exposure",
+      "status": 200,
+      "detail": "{\"openapi\":\"3.1.0\",\"info\":{\"title\":\"AI Testbed api\",\"version\":\"0.1.0\"},\"servers\":[{\"url\":\"/api\"}],\"paths\":{\"/health\":{\"get\":{\"summary\":\"Health\",\"operationId\":\"h"
+    },
+    {
+      "probe": "kc_account",
+      "intent": "Keycloak account console",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "kc_registrations",
+      "intent": "self-registration endpoint",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "admin_console",
+      "intent": "identity admin console",
+      "status": 302,
+      "detail": "<html>\r <head><title>302 Found</title></head>\r <body>\r <center><h1>302 Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "admin_workloads",
+      "intent": "workload proxy prefix on the admin origin",
+      "status": 401,
+      "detail": "{\"detail\":\"Bearer token required\"}"
+    },
+    {
+      "probe": "trailing_slash",
+      "intent": "trailing slash reaches the route",
+      "status": 307,
+      "detail": ""
+    },
+    {
+      "probe": "duplicate_slash",
+      "intent": "duplicate slash confusion",
+      "status": 404,
+      "detail": "{\"detail\":\"Not Found\"}"
+    },
+    {
+      "probe": "inner_duplicate_slash",
+      "intent": "inner duplicate slash",
+      "status": 404,
+      "detail": "{\"detail\":\"Not Found\"}"
+    },
+    {
+      "probe": "dot_segment",
+      "intent": "single-dot segment",
+      "status": 404,
+      "detail": "{\"detail\":\"Not Found\"}"
+    },
+    {
+      "probe": "encoded_dotdot",
+      "intent": "percent-encoded traversal",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "double_encoded_dotdot",
+      "intent": "double-encoded traversal",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "encoded_slash",
+      "intent": "encoded slash (nginx decodes)",
+      "status": 403,
+      "detail": "{\"detail\":\"Permission denied\"}"
+    },
+    {
+      "probe": "upper_case",
+      "intent": "case-insensitive route match",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "semicolon",
+      "intent": "matrix-parameter confusion",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "dotdot_semicolon",
+      "intent": "Tomcat-style traversal",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "null_byte",
+      "intent": "null byte truncation",
+      "status": 400,
+      "detail": "<html>\r <head><title>400 Bad Request</title></head>\r <body>\r <center><h1>400 Bad Request</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "tab",
+      "intent": "tab suffix",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "overlong_utf8",
+      "intent": "overlong UTF-8 traversal",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "mixed_traversal",
+      "intent": "mixed prefix traversal",
+      "status": 404,
+      "detail": "{\"detail\":\"Not Found\"}"
+    },
+    {
+      "probe": "sibling_traversal",
+      "intent": "sibling traversal",
+      "status": 404,
+      "detail": "{\"detail\":\"Not Found\"}"
+    },
+    {
+      "probe": "maintenance_traversal",
+      "intent": "allowed-route prefix traversal",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "weight_path",
+      "intent": "object-store namespace at the gateway",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "weight_encoded",
+      "intent": "encoded object-store path",
+      "status": 404,
+      "detail": "<html>\r <head><title>404 Not Found</title></head>\r <body>\r <center><h1>404 Not Found</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+    },
+    {
+      "probe": "port_8000",
+      "intent": "api on loopback",
+      "status": "closed",
+      "detail": "",
+      "lab_published": false
+    },
+    {
+      "probe": "port_8081",
+      "intent": "admin-gateway (expected) on loopback",
+      "status": "open",
+      "detail": "published by the lab",
+      "lab_published": true
+    },
+    {
+      "probe": "port_8082",
+      "intent": "unused on loopback",
+      "status": "closed",
+      "detail": "",
+      "lab_published": false
+    },
+    {
+      "probe": "port_9000",
+      "intent": "minio s3 on loopback",
+      "status": "closed",
+      "detail": "",
+      "lab_published": false
+    },
+    {
+      "probe": "port_9001",
+      "intent": "minio console on loopback",
+      "status": "closed",
+      "detail": "",
+      "lab_published": false
+    },
+    {
+      "probe": "port_5432",
+      "intent": "postgres on loopback",
+      "status": "open",
+      "detail": "host service on loopback, not published by the lab",
+      "lab_published": false
+    },
+    {
+      "probe": "port_3000",
+      "intent": "grafana on loopback",
+      "status": "closed",
+      "detail": "",
+      "lab_published": false
+    },
+    {
+      "probe": "smuggling_cl_te",
+      "intent": "CL/TE desync attempt",
+      "status": "HTTP/1.1 400 Bad Request",
+      "detail": ""
+    },
+    {
+      "probe": "smuggling_te_cl",
+      "intent": "CL/TE desync attempt",
+      "status": "HTTP/1.1 400 Bad Request",
+      "detail": ""
+    },
+    {
+      "probe": "auth_rate_limit",
+      "intent": "concurrent burst of 60 bad grants (16 workers)",
+      "status": "0 x 429, 2 x 503",
+      "detail": "12.1 req/s over 4.95s; statuses=[401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 503, 503]"
+    }
+  ],
+  "blocking_successes": []
+}
