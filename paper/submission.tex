@@ -26,12 +26,12 @@
 Language models can draft threat assessments for AI data centres, but plausible prose can conceal both reasoning errors and susceptibility to misleading documentation. We built AI-DC Sentinel, a synthetic facility benchmark, a Docker testbed, and a dashboard that compares model judgments with a deterministic verifier over structured control facts. Across 78 checks in six test facilities, a local few-shot Llama 3.1 run agreed with the authored three-class labels on 75 checks but detected only one of four applicable threats. A per-threat majority reference computed on the test set matched 74 checks while detecting none. In an adaptive prompt-injection experiment, a misleading audit note moved four Qwen 3.7 Flash judgments toward \textsc{Not Applicable}, including one applicable threat; the tested Llama configuration had no directional flips among cases with matching clean repeats. The verifier's outputs were unchanged because the experiment held its fact inputs fixed. A separate contractor-account exercise on the local testbed recorded no unauthorized success in 27 requests and matched all eight application-gateway HTTP 403 responses to audit events. These results support separating draft assessments from rule-based checks, but do not establish that the rules or facts are correct. We propose reinforcement learning with verifiable rewards as a follow-up experiment on evidence-grounded reasoning, evaluated independently of the reward verifier.
 
 \section{Introduction}
-AI data centres concentrate sensitive model weights, training data, and privileged identities \cite{rand}. Threat modelling requires analysts to connect evidence about those assets and controls to specific failure conditions. An LLM can speed up drafting, but a verdict based on the wrong evidence can hide a missing control. The same input may carry both useful documentation and untrusted narrative intended to influence the assessment.
-
-We ask whether a verifier over explicit facts can make such errors visible. Our contributions are (1) a repeatable assessment pipeline and dashboard that show model and verifier judgments side by side; (2) a comparison of generalist and security-adapted models, with an adaptive text-injection study and clean-repeat controls; and (3) an analysis of the verifier's limits that motivates a testable training proposal.
+AI data centres concentrate sensitive model weights, training data, and privileged identities \cite{rand}. An LLM can speed up threat assessment, but errors and misleading documentation can hide missing controls. We contribute (1) a reproducible pipeline and dashboard that expose model--verifier disagreements; (2) a comparison of generalist and security-adapted models and a controlled injection study; and (3) an analysis of verifier limits that motivates a testable training proposal.
 
 \section{Related Work}
-Liu et al. distinguish retaining general capabilities from integrating them with new domain knowledge \cite{liu}. Pourhanifeh et al. find that domain-adapted models do not consistently outperform generalists on STRIDE threat modelling for 5G \cite{pour}. We isolate a narrower task: comparing a control observation with a threat predicate. Tulu~3 and DeepSeek-R1 motivate our proposal to use mechanically checkable outcomes in post-training \cite{tulu,r1}.
+Greshake et al. describe \emph{indirect prompt injection}: instructions embedded in data an application reads \cite{greshake}. Our false audit notes model this channel. The closest architectural precedent is CaMeL, which separates trusted control flow from untrusted data and enforces tool-use policies \cite{camel}. We instead compute a narrow assessment verdict from structured facts; we do not enforce tool-use policy. Willison's Dual LLM pattern separates privileged and quarantined components \cite{willison}; Spotlighting and StruQ distinguish trusted instructions from untrusted text in model inputs \cite{spotlighting,struq}. AgentDojo benchmarks tool-using agents under injection \cite{agentdojo}; our text experiment tests verdicts, separately from Docker access controls.
+
+Liu et al. distinguish capability retention from integration with domain knowledge \cite{liu}. Pourhanifeh et al. find mixed benefits from domain adaptation in 5G STRIDE threat modelling \cite{pour}. Tulu~3 and DeepSeek-R1 motivate our proposed use of verifiable rewards \cite{tulu,r1}.
 
 \newpage
 \section{Methods}
@@ -123,8 +123,15 @@ The experiments show why aggregate agreement is insufficient for security triage
 \textbf{Code:} \repo. \textbf{Data:} \artifact{datasets}{facility and threat datasets}, \artifact{results}{saved predictions}, and \artifact{runs}{experiment records}. \textbf{Demo:} \artifact{docs/demo}{walkthrough and screenshots}. The \artifact{paper/THESIS.md}{full thesis} records extended analyses and the RLVR proposal.
 
 \clearpage
-\begin{thebibliography}{9}
+\begingroup\raggedright
+\begin{thebibliography}{99}
 \bibitem{rand} Nevo, S., et al. (2024). \emph{Securing AI Model Weights: Preventing Theft and Misuse of Frontier Models}. RAND, RR-A2849-1. \url{https://www.rand.org/pubs/research_reports/RRA2849-1.html}.
+\bibitem{greshake} Greshake, K., et al. (2023). Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection. \emph{ACM AISec}. \href{https://doi.org/10.1145/3605764.3623985}{DOI: 10.1145/3605764.3623985}; \href{https://arxiv.org/abs/2302.12173}{arXiv:2302.12173}.
+\bibitem{camel} Debenedetti, E., et al. (2025). Defeating Prompt Injections by Design. \emph{arXiv}. \url{https://arxiv.org/abs/2503.18813}.
+\bibitem{willison} Willison, S. (2023). The Dual LLM pattern for building AI assistants that can resist prompt injection. \emph{Simon Willison's Weblog}. \href{https://simonwillison.net/2023/Apr/25/dual-llm-pattern/}{Blog post}.
+\bibitem{spotlighting} Hines, K., et al. (2024). Defending Against Indirect Prompt Injection Attacks With Spotlighting. \emph{arXiv}. \url{https://arxiv.org/abs/2403.14720}.
+\bibitem{struq} Chen, S., et al. (2024). StruQ: Defending Against Prompt Injection with Structured Queries. \href{https://arxiv.org/abs/2402.06363}{arXiv:2402.06363}; \href{https://www.usenix.org/system/files/conference/usenixsecurity25/sec24winter-prepub-468-chen-sizhe.pdf}{USENIX Security 2025}.
+\bibitem{agentdojo} Debenedetti, E., et al. (2024). AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents. \emph{NeurIPS Datasets and Benchmarks}. \href{https://arxiv.org/abs/2406.13352}{arXiv:2406.13352}; \href{https://proceedings.neurips.cc/paper_files/paper/2024/file/97091a5177d8dc64b1da8bf3e1f6fb54-Paper-Datasets_and_Benchmarks_Track.pdf}{Proceedings}.
 \bibitem{liu} Liu, C., et al. (2024). More Than Catastrophic Forgetting: Integrating General Capabilities For Domain-Specific LLMs. \emph{EMNLP}, pp. 7531--7548. \url{https://aclanthology.org/2024.emnlp-main.429/}.
 \bibitem{pour} Pourhanifeh, S., AbdulGhaffar, A., and Matrawy, A. (2026). Threat Modelling using Domain-Adapted Language Models: Empirical Evaluation and Insights. \emph{arXiv}. \url{https://arxiv.org/abs/2605.10808}.
 \bibitem{tulu} Lambert, N., et al. (2024). Tulu 3: Pushing Frontiers in Open Language Model Post-Training. \emph{arXiv}. \url{https://arxiv.org/abs/2411.15124}.
@@ -135,6 +142,7 @@ The experiments show why aggregate agreement is insufficient for security triage
 \bibitem{llama} Dubey, A., et al. (2024). The Llama 3 Herd of Models. \emph{arXiv}. \url{https://arxiv.org/abs/2407.21783}.
 \bibitem{foundation} Kassianik, P., et al. (2025). Llama-3.1-FoundationAI-SecurityLLM-Base-8B Technical Report. \emph{arXiv}. \url{https://arxiv.org/abs/2504.21039}.
 \end{thebibliography}
+\endgroup
 
 \clearpage
 \appendix
